@@ -46,6 +46,10 @@ on:
       - 'tests/ffmpeg-wasm-runtime-smoke.browser.cjs'
       - 'tests/js-motion-studio-real-video-export.browser.cjs'
       - 'tests/js-motion-studio-export-matrix.browser.cjs'
+      # Stage 7D shadow-mapping validation and its planning/implementation changes.
+      - 'tests/canvas-3d-shadow-depth.test.cjs'
+      - 'docs/CANVAS-3D-STAGE-7D-SHADOW-MAPPING.md'
+      - '.github/workflows/build-prores-pages.yml'
   workflow_dispatch:
 
 permissions:
