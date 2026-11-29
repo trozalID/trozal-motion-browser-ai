@@ -12,6 +12,8 @@ for (const [needle, label] of [
   ['@group(2) @binding(1) var environmentSampler: sampler', 'environment sampler binding'],
   ['textureSample(environmentTexture,environmentSampler,envUv)', 'equirectangular environment sampling'],
   ['reflect(-v,n)', 'view-space reflection vector'],
+  ['diffuseEnv*base*0.22*(1.0-u.material.x)', 'diffuse environment illumination'],
+  ['reflectionEnv*base*mix(0.12,0.72,u.material.x)', 'metallic environment reflections'],
   ['u.power.w', 'HDRI intensity uniform']
 ]) assert.ok(shader.includes(needle), 'Missing '+label+'.');
 for (const [needle, label] of [
