@@ -23,7 +23,7 @@ for (const [needle, label] of [
   ['function gpuEnvironmentBindGroup()', 'GPU environment texture cache'],
   ['copyExternalImageToTexture({source:image},{texture:entry.texture}', 'HDRI image upload to GPU'],
   ['pass.setBindGroup(2,gpuEnvironmentBindGroup())', 'environment bind group in render pass'],
-  ['d[79]=state.hdriDataUrl?clamp(state.hdriIntensity,0,3):0', 'HDRI intensity in per-object uniform']
+  ['d[79]=state.hdriEnabled&&state.hdriDataUrl?clamp(state.hdriIntensity,0,3):0', 'HDRI intensity gated by the HDRI enable toggle in per-object uniform']
 ]) assert.ok(source.includes(needle), 'Missing '+label+'.');
 const ui = [
   ['trozal3DHdriFile', 'existing HDRI image upload control'],
