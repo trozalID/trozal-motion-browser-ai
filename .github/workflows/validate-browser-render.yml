@@ -217,6 +217,15 @@ jobs:
           node --check tests/canvas-3d-skeletal-foundation.browser.cjs
           node tests/canvas-3d-skeletal-foundation.browser.cjs
 
+      - name: Test skeletal animation clip blending and crossfade controls
+        run: |
+          node --check canvas-3d-skeletal.js
+          node --check canvas-3d-studio.js
+          node --check tests/canvas-3d-skeletal-mixer.test.cjs
+          node tests/canvas-3d-skeletal-mixer.test.cjs
+          node --check tests/canvas-3d-skeletal-mixer.browser.cjs
+          node tests/canvas-3d-skeletal-mixer.browser.cjs
+
       - name: Test Canvas 3D motion paths, per-object interpolation and 3-axis orbit
         run: node tests/canvas-3d-animation-system.browser.cjs
 
