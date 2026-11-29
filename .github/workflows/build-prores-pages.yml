@@ -306,8 +306,8 @@ jobs:
           node --check canvas-3d-organic.js
           node --check tests/canvas-3d-organic.test.cjs
           node tests/canvas-3d-organic.test.cjs
-          node --check tests/canvas-3d-studio.browser.cjs
-          node tests/canvas-3d-studio.browser.cjs
+          node --check tests/canvas-3d-organic.browser.cjs
+          node tests/canvas-3d-organic.browser.cjs
           node --check tests/canvas-3d-skeletal-mixer.test.cjs
           node tests/canvas-3d-skeletal-mixer.test.cjs
           node --check tests/canvas-3d-skeletal-mixer.browser.cjs
