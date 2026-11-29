@@ -246,6 +246,11 @@ jobs:
           node --check canvas-3d-studio.js
           node --check tests/canvas-3d-multi-terminal.browser.cjs
           node tests/canvas-3d-multi-terminal.browser.cjs
+      - name: Validate universal Ambient and HDRI lighting across renderers
+        run: |
+          node --check canvas-3d-studio.js
+          node --check tests/canvas-3d-universal-lighting.test.cjs
+          node tests/canvas-3d-universal-lighting.test.cjs
       - name: Test GLTF skeletal import, inverse bind matrices and WebGL2 GPU skinning
         run: |
           node --check canvas-3d-skeletal.js
