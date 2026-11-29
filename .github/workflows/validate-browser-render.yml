@@ -199,8 +199,8 @@ jobs:
           node --check canvas-3d-organic.js
           node --check tests/canvas-3d-organic.test.cjs
           node tests/canvas-3d-organic.test.cjs
-          node --check canvas-3d-studio.js
-          node tests/canvas-3d-studio.browser.cjs
+          node --check canvas-3d-organic.browser.cjs
+          node tests/canvas-3d-organic.browser.cjs
 
       - name: Test rebuilt CANVAS 3D WebGL2 studio, camera, lighting, timeline and exports
         run: node tests/canvas-3d-studio.browser.cjs
