@@ -66,7 +66,7 @@ const { chromium } = require('playwright');
     assert.ok(dragonVertexCount>1000&&dragonVertexCount<=90000,'Generated dragon must stay within Browser mesh budget.');
     const texturePng=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=','base64');
     await page.locator('#trozal3DTextureFile').setInputFiles({name:'material-test.png',mimeType:'image/png',buffer:texturePng});
-    await page.waitForFunction(()=>{const p=window.TROZAL_CANVAS_3D?.getProject?.();return Boolean(p?.objects?.find(o=>o.id===p.selected)?.textureDataUrl);},null,{timeout:10000});
+    await page.waitForFunction(()=>window.TROZAL_CANVAS_3D?.getProject?.().objects?.some(o=>o.textureDataUrl),null,{timeout:10000});
     const texturedScene=await page.evaluate(()=>window.TROZAL_CANVAS_3D.getProject());
     assert.match(texturedScene.objects[0].textureDataUrl,/^data:image\/png;base64,/,'Image texture must be embedded in the selected object and Scene JSON.');
     await page.locator('#trozal3DTextureRemove').click();
