@@ -104,6 +104,7 @@ jobs:
           cp logo-studio.js site/logo-studio.js
           cp canvas-3d-studio.js site/canvas-3d-studio.js
           cp canvas-3d-skeletal.js site/canvas-3d-skeletal.js
+          cp canvas-3d-organic.js site/canvas-3d-organic.js
           cp canvas-3d-ai-theme-studio.js site/canvas-3d-ai-theme-studio.js
           cp canvas-3d-terminal.js site/canvas-3d-terminal.js
           cp canvas-3d-multi-terminal.js site/canvas-3d-multi-terminal.js
@@ -237,6 +238,8 @@ jobs:
           test -s site/icon-logo-motion-studio.js
           test -s site/canvas-3d-studio.js
           test -s site/canvas-3d-skeletal.js
+          test -s site/canvas-3d-organic.js
+          node --check site/canvas-3d-organic.js
           node --check site/canvas-3d-skeletal.js
           test -s site/canvas-3d-multi-terminal.js
           node --check site/canvas-3d-multi-terminal.js
