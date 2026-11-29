@@ -217,6 +217,11 @@ jobs:
           node --check canvas-3d-studio.js
           node --check tests/canvas-3d-shadow-depth.test.cjs
           node tests/canvas-3d-shadow-depth.test.cjs
+      - name: Verify CANVAS 3D Stage 7D.1 WebGL2 depth shadow map and PCF
+        run: |
+          node --check canvas-3d-studio.js
+          node --check tests/canvas-3d-shadow-depth.test.cjs
+          node tests/canvas-3d-shadow-depth.test.cjs
       - name: Verify global preview aspect ratios across all modes
         run: node tests/preview-ratio-all-modes.browser.cjs
       - name: Test Canvas 3D AI Theme Studio and JavaScript / JSON Terminal
