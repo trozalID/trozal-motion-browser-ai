@@ -15,6 +15,7 @@ function fixture(){
  const ibmView=add(bytesFloat(ibm));
  const timeView=add(bytesFloat([0,1]));
  const outputView=add(bytesFloat([0,1,0,0,2,0]));
+ const outputView2=add(bytesFloat([0,-1,0,0,-2,0]));
  const bin=Buffer.concat(chunks);
  const json={
   asset:{version:'2.0',generator:'TROZAL skeletal test fixture'},
@@ -27,7 +28,8 @@ function fixture(){
    {bufferView:indexView,componentType:5123,count:3,type:'SCALAR'},
    {bufferView:ibmView,componentType:5126,count:2,type:'MAT4'},
    {bufferView:timeView,componentType:5126,count:2,type:'SCALAR'},
-   {bufferView:outputView,componentType:5126,count:2,type:'VEC3'}
+   {bufferView:outputView,componentType:5126,count:2,type:'VEC3'},
+   {bufferView:outputView2,componentType:5126,count:2,type:'VEC3'}
   ],
   nodes:[
    {name:'Dragon Mesh',mesh:0,skin:0},
@@ -36,7 +38,10 @@ function fixture(){
   ],
   skins:[{name:'Dragon Rig',joints:[1,2],skeleton:1,inverseBindMatrices:4}],
   meshes:[{name:'Dragon Wing',primitives:[{attributes:{POSITION:0,JOINTS_0:1,WEIGHTS_0:2},indices:3,mode:4}]}],
-  animations:[{name:'Wing Lift',samplers:[{input:5,output:6,interpolation:'LINEAR'}],channels:[{sampler:0,target:{node:2,path:'translation'}}]}],
+  animations:[
+   {name:'Wing Lift',samplers:[{input:5,output:6,interpolation:'LINEAR'}],channels:[{sampler:0,target:{node:2,path:'translation'}}]},
+   {name:'Wing Drop',samplers:[{input:5,output:7,interpolation:'LINEAR'}],channels:[{sampler:0,target:{node:2,path:'translation'}}]}
+  ],
   scenes:[{nodes:[0,1]}],scene:0
  };
  return {json,bin};
@@ -62,7 +67,7 @@ const {json,bin}=fixture();
  assert.equal(asset.primitives[0].positions.length,9);
  assert.equal(asset.primitives[0].joints.length,12);
  assert.equal(asset.primitives[0].weights.length,12);
- assert.equal(asset.animations.length,1);
+ assert.equal(asset.animations.length,2);
  assert.equal(asset.animations[0].name,'Wing Lift');
  const rest=Skeletal.computePose(asset,0,0);
  const lifted=Skeletal.computePose(asset,0,.5);
@@ -72,7 +77,18 @@ const {json,bin}=fixture();
  assert.ok(Math.abs(liftedSkin[16+13]-.5)<1e-4,'Animation sampling should move the joint and update its skin matrix.');
  const endPose=Skeletal.computePose(asset,0,1);
  assert.ok(Math.abs(endPose.skinsByNode['0'][16+13]-1)<1e-4,'Non-looping timeline must hold the last animation pose at clip duration.');
- const saved=Skeletal.sanitizeAsset(JSON.parse(JSON.stringify(asset)));
+ const transition=Skeletal.computeTransitionPose(asset,0,1,.5,0,1,'linear');
+ assert.ok(Math.abs(transition.skinsByNode['0'][16+13]+1)<1e-4,'Linear crossfade should blend source and destination clip poses at the midpoint while retaining inverse-bind offsets.');
+ const beforeTransition=Skeletal.computeTransitionPose(asset,0,1,.25,.5,1,'linear');
+ assert.ok(Math.abs(beforeTransition.skinsByNode['0'][16+13]-.25)<1e-4,'Scheduled transition should preserve the source clip before its start time.');
+ const completedTransition=Skeletal.computeTransitionPose(asset,0,1,1,0,.5,'linear');
+ assert.ok(Math.abs(completedTransition.skinsByNode['0'][16+13]+3)<1e-4,'Scheduled transition should resolve to the destination clip after its duration while retaining inverse-bind offsets.');
+ const easeIn=Skeletal.computeTransitionPose(asset,0,1,.25,0,1,'ease-in');
+ const easeOut=Skeletal.computeTransitionPose(asset,0,1,.25,0,1,'ease-out');
+ assert.ok(easeIn.skinsByNode['0'][16+13] > easeOut.skinsByNode['0'][16+13],'Ease-in and ease-out should produce distinct transition weights.');
+ const withTransition={...asset,transition:{fromClip:0,toClip:1,startTime:.25,duration:.75,easing:'ease-in-out'}};
+ const saved=Skeletal.sanitizeAsset(JSON.parse(JSON.stringify(withTransition)));
+ assert.deepEqual(saved.transition,{fromClip:0,toClip:1,startTime:.25,duration:.75,easing:'ease-in-out'},'Scheduled transition metadata should survive Scene JSON sanitization.');
  assert.equal(saved.activeClip,0);
  assert.equal(Skeletal.computePose(saved,0,.5).skinsByNode['0'][16+13],liftedSkin[16+13]);
 
@@ -90,5 +106,5 @@ const {json,bin}=fixture();
  const malformedRoot={name:'bad.gltf',arrayBuffer:async()=>Buffer.from(JSON.stringify(malformed))};
  await assert.rejects(()=>Skeletal.parseFiles([malformedRoot,binFile],malformedRoot),/references a missing skin/i);
 
- console.log('PASS: GLB + external-buffer glTF skeletal parsing, node hierarchy, inverse bind matrices, vertex influences, animation clips, animated skin matrices, serialization, and safe static-mesh fallback.');
+ console.log('PASS: GLB + external-buffer glTF parsing, inverse bind matrices, vertex influences, animation clips, animated skin matrices, scheduled crossfade timing/easing, Scene JSON transition persistence, and safe static-mesh fallback.');
 })().catch(error=>{console.error(error);process.exit(1);});
