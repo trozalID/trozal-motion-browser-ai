@@ -118,6 +118,8 @@ jobs:
           cp canvas-3d-studio.js site/canvas-3d-studio.js
           cp canvas-3d-skeletal.js site/canvas-3d-skeletal.js
           cp canvas-3d-organic.js site/canvas-3d-organic.js
+          cp canvas-3d-ai-3d.js site/canvas-3d-ai-3d.js
+          cp canvas-3d-ai-3d-ui.js site/canvas-3d-ai-3d-ui.js
           cp canvas-3d-ai-theme-studio.js site/canvas-3d-ai-theme-studio.js
           cp canvas-3d-terminal.js site/canvas-3d-terminal.js
           cp canvas-3d-multi-terminal.js site/canvas-3d-multi-terminal.js
@@ -255,6 +257,10 @@ jobs:
           test -s site/canvas-3d-skeletal.js
           test -s site/canvas-3d-organic.js
           node --check site/canvas-3d-organic.js
+          test -s site/canvas-3d-ai-3d.js
+          node --check site/canvas-3d-ai-3d.js
+          test -s site/canvas-3d-ai-3d-ui.js
+          node --check site/canvas-3d-ai-3d-ui.js
           node --check site/canvas-3d-skeletal.js
           test -s site/canvas-3d-multi-terminal.js
           node --check site/canvas-3d-multi-terminal.js
@@ -328,6 +334,8 @@ jobs:
           node --check canvas-3d-organic.js
           node --check tests/canvas-3d-organic.test.cjs
           node tests/canvas-3d-organic.test.cjs
+          node --check tests/canvas-3d-ai-3d-stage7j.test.cjs
+          node tests/canvas-3d-ai-3d-stage7j.test.cjs
           node --check tests/canvas-3d-organic.browser.cjs
           node tests/canvas-3d-organic.browser.cjs
           node --check tests/canvas-3d-procedural-assets.browser.cjs
