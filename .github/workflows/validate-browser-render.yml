@@ -237,6 +237,8 @@ jobs:
           node --check canvas-3d-studio.js
           node --check tests/canvas-3d-shadow-map-stage7d4-skeletal.test.cjs
           node tests/canvas-3d-shadow-map-stage7d4-skeletal.test.cjs
+          node --check tests/canvas-3d-shadow-map-stage7d5-webgpu-skeletal.test.cjs
+          node tests/canvas-3d-shadow-map-stage7d5-webgpu-skeletal.test.cjs
       - name: Exercise CANVAS 3D shadow map controls and Scene JSON in Chromium
         run: node tests/canvas-3d-shadow-map-controls.browser.cjs
       - name: Verify global preview aspect ratios across all modes
