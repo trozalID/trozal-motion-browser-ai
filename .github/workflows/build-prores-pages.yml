@@ -29,6 +29,8 @@ on:
       - 'canvas-3d-studio.js'
       - 'canvas-3d-motion-graph.js'
       - 'canvas-3d-motion-graph-ui.js'
+      - 'canvas-3d-physics-stage7l.js'
+      - 'tests/canvas-3d-physics-stage7l.test.cjs'
       - 'tests/canvas-3d-motion-graph-stage7k.test.cjs'
       - 'canvas-3d-skeletal.js'
       - 'canvas-3d-ai-theme-studio.js'
@@ -125,6 +127,7 @@ jobs:
           cp canvas-3d-ai-3d-ui.js site/canvas-3d-ai-3d-ui.js
           cp canvas-3d-motion-graph.js site/canvas-3d-motion-graph.js
           cp canvas-3d-motion-graph-ui.js site/canvas-3d-motion-graph-ui.js
+          cp canvas-3d-physics-stage7l.js site/canvas-3d-physics-stage7l.js
           cp canvas-3d-ai-theme-studio.js site/canvas-3d-ai-theme-studio.js
           cp canvas-3d-terminal.js site/canvas-3d-terminal.js
           cp canvas-3d-multi-terminal.js site/canvas-3d-multi-terminal.js
@@ -272,6 +275,10 @@ jobs:
           node --check site/canvas-3d-motion-graph-ui.js
           node --check tests/canvas-3d-motion-graph-stage7k.test.cjs
           node tests/canvas-3d-motion-graph-stage7k.test.cjs
+          test -s site/canvas-3d-physics-stage7l.js
+          node --check site/canvas-3d-physics-stage7l.js
+          node --check tests/canvas-3d-physics-stage7l.test.cjs
+          node tests/canvas-3d-physics-stage7l.test.cjs
           node --check site/canvas-3d-skeletal.js
           test -s site/canvas-3d-multi-terminal.js
           node --check site/canvas-3d-multi-terminal.js
