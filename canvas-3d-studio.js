@@ -42,6 +42,7 @@ const overlay=document.createElement('div');overlay.id='trozalCanvas3DOverlay';o
 <h4>ORGANIC CREATURE BUILDER · PROCEDURAL</h4>
 <label>Creature preset<select id="trozal3DOrganicPreset"><option value="dragon">Golden Dragon</option><option value="fire-goat">Fire Goat 2027</option></select></label>
 <label>Mesh detail<select id="trozal3DOrganicQuality"><option value="low">Low · fast preview</option><option value="medium" selected>Medium · balanced</option><option value="high">High · detailed</option></select></label>
+<label>Creature motion<select id="trozal3DOrganicMotion"><option value="idle">Idle · breathing</option><option value="flight">Flight · wing flap</option><option value="walk">Walk · gait cycle</option><option value="attack">Attack · lunge</option></select></label>
 <button type="button" id="trozal3DOrganicGenerate" class="primary">Generate Organic Model</button>
 <small id="trozal3DOrganicStatus" style="display:block;color:#8fc4d9;margin:6px 0 10px">Separate editable anatomy meshes · works locally in Browser AI</small>
 <h4>SCENE SETTINGS</h4><label>Preset scene<select id="trozal3DScenePreset"><option value="custom">Custom scene</option><option value="product">Product showcase</option><option value="abstract">Abstract motion</option><option value="orbit">Orbital composition</option></select></label>
@@ -481,13 +482,13 @@ $('trozal3DAdd').addEventListener('click',()=>{const type=$('trozal3DNewType').v
 $('trozal3DOrganicGenerate').addEventListener('click',()=>{
  try{
   const api=window.TROZAL_CANVAS3D_ORGANIC;if(!api)throw new Error('Organic creature module is not loaded.');
-  const species=$('trozal3DOrganicPreset').value,quality=$('trozal3DOrganicQuality').value,result=api.generate(species,quality);
+  const species=$('trozal3DOrganicPreset').value,quality=$('trozal3DOrganicQuality').value,motion=$('trozal3DOrganicMotion').value,result=api.generate(species,quality,motion);
   const kept=state.objects.filter(o=>!String(o.generatorTag||'').startsWith('organic-creature-v1:'));
   if(kept.length+result.objects.length>100)throw new Error('Scene object limit is 100. Remove unused objects first.');
   const objects=result.objects.map(o=>({...o,id:uid()}));
   state.objects=[...kept,...objects];state.selected=objects[0].id;state.time=0;state.camera.target=[0,.05,0];state.camera.distance=7.2;
   renderList();inspector();draw(0,true);
-  $('trozal3DOrganicStatus').textContent=result.partCount+' editable parts · '+result.vertexCount.toLocaleString()+' vertices · '+quality+' detail · Scene JSON ready';
+  $('trozal3DOrganicStatus').textContent=result.partCount+' editable parts · '+result.vertexCount.toLocaleString()+' vertices · '+quality+' detail · '+result.motion+' motion · Scene JSON ready';
   say((species==='dragon'?'Golden Dragon':'Fire Goat 2027')+' generated · '+result.partCount+' separate meshes.');
  }catch(error){$('trozal3DOrganicStatus').textContent='Generation failed · '+(error?.message||String(error));say('Organic creature generation failed.');}
 });
