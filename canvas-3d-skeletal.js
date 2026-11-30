@@ -368,15 +368,18 @@ function computeSequencePose(asset,time){
  const sequence=asset.animationSequence||[];
  if(!sequence.length)return computePose(asset,Number(asset.activeClip)||0,time);
  const now=Math.max(0,Number(time)||0);
- let previous=null,next=null;
- for(const entry of sequence){if(entry.start<=now)previous=entry;else{next=entry;break;}}
- if(!previous)return computePose(asset,Number(asset.activeClip)||0,now);
- if(next&&now<previous.start+previous.duration&&next.start<=now){
-  const fade=Math.min(next.blendIn,Math.max(0,previous.start+previous.duration-next.start));
-  const p=fade>1e-6?easeFacialProgress((now-next.start)/fade,next.easing):1;
-  return computeBlendedPose(asset,previous.clip,sequenceLocalTime(asset,previous,now),next.clip,sequenceLocalTime(asset,next,now),p);
+ let currentIndex=-1;
+ for(let i=0;i<sequence.length;i++){if(sequence[i].start<=now)currentIndex=i;else break;}
+ if(currentIndex<0)return computePose(asset,Number(asset.activeClip)||0,now);
+ const current=sequence[currentIndex],previous=currentIndex>0?sequence[currentIndex-1]:null;
+ if(previous&&now<previous.start+previous.duration&&current.blendIn>1e-6){
+  const fade=Math.min(current.blendIn,Math.max(0,previous.start+previous.duration-current.start));
+  if(fade>1e-6&&now<current.start+fade){
+   const p=easeFacialProgress((now-current.start)/fade,current.easing);
+   return computeBlendedPose(asset,previous.clip,sequenceLocalTime(asset,previous,now),current.clip,sequenceLocalTime(asset,current,now),p);
+  }
  }
- return computePose(asset,previous.clip,sequenceLocalTime(asset,previous,now));
+ return computePose(asset,current.clip,sequenceLocalTime(asset,current,now));
 }
 function boundsAndRoot(asset){
  let low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity],count=0;
