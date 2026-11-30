@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const Skeletal=require('../canvas-3d-skeletal.js');
 const I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 const anim=(name,from,to)=>({name,start:0,duration:1,samplers:[{times:[0,1],output:[from,0,0,to,0,0],outputSize:3,interpolation:'LINEAR'}],channels:[{node:0,path:'translation',sampler:0}]});
-const raw={version:1,id:'sequencer-fixture',name:'Sequencer Fixture',nodes:[{name:'Root',parent:null,children:[],mesh:0,skin:0,translation:[0,0,0],rotation:[0,0,0,1],scale:[1,1,1],matrix:null,morphWeights:[0]}],skins:[{name:'Rig',joints:[0],skeleton:0,inverseBindMatrices:I}],primitives:[{name:'Mesh',nodeIndex:0,skinIndex:0,sourceMesh:0,sourcePrimitive:0,material:null,positions:[0,0,0,1,0,0,0,1,0],normals:[0,0,1,0,0,1,0,0,1],uvs:[0,0,1,0,0,1],joints:[0,0,0,0,0,0,0,0,0,0,0,0],weights:[1,0,0,0,1,0,0,0,1,0,0,0],morphTargets:[],vertexCount:3}],animations:[anim('Move A',0,1),anim('Move B',10,11)],activeClip:0};
+const raw={version:1,id:'sequencer-fixture',name:'Sequencer Fixture',nodes:[{name:'Root',parent:null,children:[],mesh:0,skin:0,translation:[0,0,0],rotation:[0,0,0,1],scale:[1,1,1],matrix:null,morphWeights:[]}],skins:[{name:'Rig',joints:[0],skeleton:0,inverseBindMatrices:I}],primitives:[{name:'Mesh',nodeIndex:0,skinIndex:0,sourceMesh:0,sourcePrimitive:0,material:null,positions:[0,0,0,1,0,0,0,1,0],normals:[0,0,1,0,0,1,0,0,1],uvs:[0,0,1,0,0,1],joints:[0,0,0,0,0,0,0,0,0,0,0,0],weights:[1,0,0,0,1,0,0,0,1,0,0,0],morphTargets:[],vertexCount:3}],animations:[anim('Move A',0,1),anim('Move B',10,11)],activeClip:0};
 const asset=Skeletal.sanitizeAsset(raw);
 Skeletal.upsertAnimationSequenceEntry(asset,0,0,2,0,'smoothstep',false);
 Skeletal.upsertAnimationSequenceEntry(asset,1,1.5,2,.5,'linear',false);
