@@ -27,6 +27,10 @@ on:
       - 'render-memory-manager.js'
       - 'render-frame-store.js'
       - 'canvas-3d-studio.js'
+      - 'canvas-3d-tc3d.js'
+      - 'tests/canvas-3d-tc3d.test.cjs'
+      - 'docs/CANVAS-3D-TC3D-UNIVERSAL-INTERCHANGE.md'
+      - 'schemas/tc3d-1.0.0.schema.json'
       - 'canvas-3d-motion-graph.js'
       - 'canvas-3d-motion-graph-ui.js'
       - 'canvas-3d-physics-stage7l.js'
@@ -134,6 +138,9 @@ jobs:
           cp browser-gpu-frame-pipeline.js site/browser-gpu-frame-pipeline.js
           cp logo-studio.js site/logo-studio.js
           cp canvas-3d-studio.js site/canvas-3d-studio.js
+          cp canvas-3d-tc3d.js site/canvas-3d-tc3d.js
+          mkdir -p site/schemas
+          cp schemas/tc3d-1.0.0.schema.json site/schemas/tc3d-1.0.0.schema.json
           cp canvas-3d-skeletal.js site/canvas-3d-skeletal.js
           cp canvas-3d-organic.js site/canvas-3d-organic.js
           cp canvas-3d-ai-3d.js site/canvas-3d-ai-3d.js
@@ -282,6 +289,12 @@ jobs:
           test -s site/logo-studio.js
           test -s site/icon-logo-motion-studio.js
           test -s site/canvas-3d-studio.js
+          test -s site/canvas-3d-tc3d.js
+          node --check site/canvas-3d-tc3d.js
+          node --check tests/canvas-3d-tc3d.test.cjs
+          node tests/canvas-3d-tc3d.test.cjs
+          test -s site/schemas/tc3d-1.0.0.schema.json
+          grep -q 'canvas-3d-tc3d.js' site/index.html
           test -s site/canvas-3d-skeletal.js
           test -s site/canvas-3d-organic.js
           node --check site/canvas-3d-organic.js
