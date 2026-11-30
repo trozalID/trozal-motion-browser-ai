@@ -25,7 +25,7 @@ function buildContactClip(asset,options={}){
  if(!asset||!Array.isArray(asset.nodes)||!Array.isArray(asset.animations))throw new Error('A sanitized skeletal asset is required.');
  const chains=Array.isArray(options.chains)&&options.chains.length?options.chains:findLimbChains(asset);if(!chains.length)throw new Error('No named leg/foot chains detected. Use left/right thigh → shin → foot (or supply explicit chains).');
  const groundY=Number.isFinite(Number(options.groundY))?Number(options.groundY):0,start=Math.max(0,Number(options.start)||0),duration=Math.max(.1,Math.min(LIMITS.maxDuration,Number(options.duration)||2)),quality=['low','balanced','high'].includes(options.quality)?options.quality:'balanced';
- const sampleRate={low:8,balanced:15,high:24}[quality],count=Math.min(LIMITS.maxSamples,Math.max(2,Math.ceil(duration*sampleRate)+1)),times=Array.from({length:count},(_,i)=>start+duration*i/(count-1)),nodes=asset.nodes,positions=worldPositions(nodes),samplers=[],channels=[],reports=[];
+ const sampleRate={low:8,balanced:15,high:24}[quality],count=Math.min(LIMITS.maxSamples,Math.max(2,Math.ceil(duration*sampleRate)+1)),times=Array.from({length:count},(_,i)=>duration*i/(count-1)),nodes=asset.nodes,positions=worldPositions(nodes),samplers=[],channels=[],reports=[];
  for(const chain of chains.slice(0,4)){
   const ids=[chain.root,chain.middle,chain.end];if(ids.some(i=>!Number.isInteger(i)||!nodes[i]))throw new Error('IK chain references a missing joint.');
   const p0=positions[ids[0]],p1=positions[ids[1]],p2=positions[ids[2]],solved=solveTwoBone({root:p0,middle:p1,end:p2,target:[p2[0],groundY,p2[2]],pole:[0,0,1]});
@@ -34,7 +34,7 @@ function buildContactClip(asset,options={}){
   reports.push({side:chain.side||'custom',joints:ids,reachable:solved.reachable,groundError:Math.abs(solved.end[1]-groundY),reachError:solved.error});
  }
  if(channels.length>LIMITS.maxChannels)throw new Error('Generated channel limit exceeded.');
- const clip={name:String(options.name||'IK Ground Contact').slice(0,80),start:0,duration:Math.max(.1,duration),samplers,channels,stage7q:{source:'ik-ground-contact',groundY,start,quality,sampleCount:count,report:reports}};
+ const clip={name:String(options.name||'IK Ground Contact').slice(0,80),start,duration:Math.max(.1,duration),samplers,channels,stage7q:{source:'ik-ground-contact',groundY,start,quality,sampleCount:count,report:reports}};
  return {clip,report:{chains:reports,channelCount:channels.length,sampleCount:count,quality,groundY,start,duration,notes:['CPU deterministic two-bone solve','Source clips remain unchanged','Contact solve is baked as editable rotation channels']}};
 }
 function appendContactClip(asset,options={}){const result=buildContactClip(asset,options);if(asset.animations.length>=64)throw new Error('Animation clip limit reached (64).');asset.animations.push(result.clip);asset.activeClip=asset.animations.length-1;asset.blendClip=-1;asset.blendWeight=0;asset.animationSequence=[];asset.transition=null;return {...result,clipIndex:asset.animations.length-1};}
