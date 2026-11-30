@@ -33,6 +33,9 @@ on:
       - 'canvas-3d-multi-terminal.js'
       - 'canvas-3d-preview-renderer.js'
       - 'canvas-3d-multi-preview.js'
+      - 'canvas-3d-procedural-assets.js'
+      - 'canvas-3d-procedural-assets-ui.js'
+      - 'tests/canvas-3d-procedural-assets.browser.cjs'
       - 'tests/canvas-3d-multi-preview-gallery.browser.cjs'
       - 'tests/canvas-3d-skeletal-foundation.test.cjs'
       - 'tests/canvas-3d-skeletal-foundation.browser.cjs'
@@ -120,6 +123,8 @@ jobs:
           cp canvas-3d-multi-terminal.js site/canvas-3d-multi-terminal.js
           cp canvas-3d-preview-renderer.js site/canvas-3d-preview-renderer.js
           cp canvas-3d-multi-preview.js site/canvas-3d-multi-preview.js
+          cp canvas-3d-procedural-assets.js site/canvas-3d-procedural-assets.js
+          cp canvas-3d-procedural-assets-ui.js site/canvas-3d-procedural-assets-ui.js
           cp browser-render-engine-groups.js site/browser-render-engine-groups.js
           cp icon-logo-motion-studio.js site/icon-logo-motion-studio.js
           touch site/.nojekyll
@@ -257,6 +262,10 @@ jobs:
           node --check site/canvas-3d-preview-renderer.js
           test -s site/canvas-3d-multi-preview.js
           node --check site/canvas-3d-multi-preview.js
+          test -s site/canvas-3d-procedural-assets.js
+          node --check site/canvas-3d-procedural-assets.js
+          test -s site/canvas-3d-procedural-assets-ui.js
+          node --check site/canvas-3d-procedural-assets-ui.js
           node --check site/canvas-3d-multi-terminal.js
           test -s site/browser-render-engine-groups.js
           node --check site/browser-render-engine-groups.js
@@ -321,6 +330,8 @@ jobs:
           node tests/canvas-3d-organic.test.cjs
           node --check tests/canvas-3d-organic.browser.cjs
           node tests/canvas-3d-organic.browser.cjs
+          node --check tests/canvas-3d-procedural-assets.browser.cjs
+          node tests/canvas-3d-procedural-assets.browser.cjs
           node --check tests/canvas-3d-skeletal-mixer.test.cjs
           node tests/canvas-3d-skeletal-mixer.test.cjs
           node --check tests/canvas-3d-skeletal-mixer.browser.cjs

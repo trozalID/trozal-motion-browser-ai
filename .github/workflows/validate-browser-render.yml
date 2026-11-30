@@ -152,6 +152,10 @@ jobs:
           node tests/canvas-3d-animation-sequencer-stage7f.test.cjs
           node --check tests/canvas-3d-rig-diagnostics-stage7g.test.cjs
           node tests/canvas-3d-rig-diagnostics-stage7g.test.cjs
+          node --check canvas-3d-procedural-assets.js
+          node --check canvas-3d-procedural-assets-ui.js
+          node --check tests/canvas-3d-procedural-assets-stage7h.test.cjs
+          node tests/canvas-3d-procedural-assets-stage7h.test.cjs
           node --check tests/canvas-3d-morph-target-stage7d6.test.cjs
           node tests/canvas-3d-morph-target-stage7d6.test.cjs
           node --check tests/canvas-3d-studio.test.cjs
@@ -215,6 +219,10 @@ jobs:
           node tests/canvas-3d-organic.test.cjs
           node --check tests/canvas-3d-organic.browser.cjs
           node tests/canvas-3d-organic.browser.cjs
+      - name: Test universal procedural asset builder and Scene JSON round-trip
+        run: |
+          node --check tests/canvas-3d-procedural-assets.browser.cjs
+          node tests/canvas-3d-procedural-assets.browser.cjs
 
       - name: Test rebuilt CANVAS 3D WebGL2 studio, camera, lighting, timeline and exports
         run: node tests/canvas-3d-studio.browser.cjs
