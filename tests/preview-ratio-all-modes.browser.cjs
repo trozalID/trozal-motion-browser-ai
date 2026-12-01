@@ -22,13 +22,13 @@ const { chromium } = require('playwright');
     const stageRatio=await page.locator('#stage').evaluate(el=>el.style.aspectRatio.replace(/\s+/g,''));
     assert.equal(stageRatio,'9/16','Main preview must adopt portrait ratio.');
 
-    // The ratio dock belongs directly below Live Preview, not over the workspace.
+    // The ratio dock must stay directly above Live Preview in every editor mode.
     const placement=await dock.evaluate(el=>({
       parent:el.parentElement?.className||'',
-      dockTop:el.getBoundingClientRect().top,
-      previewBottom:document.querySelector('.app > main.main .stagewrap')?.getBoundingClientRect().bottom||0
+      dockBottom:el.getBoundingClientRect().bottom,
+      previewTop:document.querySelector('.app > main.main .stagewrap')?.getBoundingClientRect().top||0
     }));
-    assert.ok(placement.dockTop>=placement.previewBottom-2,'Global ratio controls must sit below Live Preview.');
+    assert.ok(placement.previewTop>=placement.dockBottom-2,'Global ratio controls must sit above Live Preview.');
     assert.ok(await dock.isVisible(),'Global ratio control must remain visible in the editor.');
     await page.waitForSelector('#trozalCanvas3DOpen',{timeout:15000});
     await page.locator('#trozalCanvas3DOpen').click();
