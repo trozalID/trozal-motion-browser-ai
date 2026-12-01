@@ -6004,8 +6004,10 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
   };
   // Legacy mouse fallback for browsers that do not emit Pointer Events.
   const moveResizeMouse=event=>{
-   // Mouse fallback is used only when a browser does not dispatch Pointer Events.
-   if(activePointerId!==-1)return;
+   // Mouse events accompany pointer events in Chromium. Keep this path active
+   // during an already-started drag as a second input channel; applying the
+   // same clientY twice is deterministic because the resize uses the drag origin.
+   if(activePointerId===null)return;
    event.preventDefault();
    applyResizeAtClientY(event.clientY);
   };
