@@ -27,6 +27,7 @@ on:
       - 'render-memory-manager.js'
       - 'render-frame-store.js'
       - 'canvas-3d-studio.js'
+      - 'tests/canvas-3d-webgl2.browser.cjs'
       - 'canvas-3d-dragon-anatomy-stage7u.js'
       - 'canvas-3d-dragon-anatomy-ui-stage7u.js'
       - 'canvas-3d-universal-anatomy-stage7u2.js'
@@ -519,6 +520,11 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/trozal-motion-browser-ai/__ffmpeg_smoke__.html >/dev/null; then break; fi
             sleep 1
           done
+      - name: Validate WebGL2 renderer in a real browser
+        run: |
+          node --check tests/canvas-3d-webgl2.browser.cjs
+          node tests/canvas-3d-webgl2.browser.cjs
+
           curl -fsS http://127.0.0.1:4173/trozal-motion-browser-ai/vendor/ffmpeg/index.js >/dev/null
           curl -fsS http://127.0.0.1:4173/trozal-motion-browser-ai/vendor/ffmpeg/worker.js >/dev/null
           curl -fsS http://127.0.0.1:4173/trozal-motion-browser-ai/vendor/prores-core/ffmpeg-core.js >/dev/null
