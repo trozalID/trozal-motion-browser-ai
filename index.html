@@ -5990,21 +5990,29 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
    if(slider){slider.value=String(Math.max(30,Math.min(76,Math.round(px/window.innerHeight*100))));}
    if(output)output.textContent=Math.round(px/window.innerHeight*100)+'vh';
   };
-  let dragStartY=0,dragStartHeight=0;
-  resizeGrip.addEventListener('pointerdown',event=>{
-   if(event.button!==0&&event.pointerType==='mouse')return;
-   event.preventDefault();dragStartY=event.clientY;dragStartHeight=stageWrap.getBoundingClientRect().height;
-   resizeGrip.setPointerCapture(event.pointerId);resizeGrip.classList.add('is-dragging');
-  });
-  resizeGrip.addEventListener('pointermove',event=>{
-   if(!resizeGrip.hasPointerCapture(event.pointerId))return;
+  let dragStartY=0,dragStartHeight=0,activePointerId=null;
+  const moveResize=event=>{
+   if(activePointerId===null||event.pointerId!==activePointerId)return;
+   event.preventDefault();
    applyPreviewPixels(dragStartHeight+(dragStartY-event.clientY));
-  });
+  };
   const finishResize=event=>{
-   if(resizeGrip.hasPointerCapture(event.pointerId))resizeGrip.releasePointerCapture(event.pointerId);
+   if(activePointerId===null||(event&&event.pointerId!==activePointerId))return;
+   const pointerId=activePointerId;activePointerId=null;
+   try{if(resizeGrip.hasPointerCapture(pointerId))resizeGrip.releasePointerCapture(pointerId);}catch(_){}
    resizeGrip.classList.remove('is-dragging');
   };
-  resizeGrip.addEventListener('pointerup',finishResize);resizeGrip.addEventListener('pointercancel',finishResize);
+  resizeGrip.addEventListener('pointerdown',event=>{
+   if(event.button!==0&&event.pointerType==='mouse')return;
+   event.preventDefault();activePointerId=event.pointerId;dragStartY=event.clientY;dragStartHeight=stageWrap.getBoundingClientRect().height;
+   resizeGrip.classList.add('is-dragging');
+   try{resizeGrip.setPointerCapture(event.pointerId);}catch(_){}
+  });
+  // Window-level tracking survives layout reflow while the preview is resized.
+  window.addEventListener('pointermove',moveResize,{passive:false});
+  window.addEventListener('pointerup',finishResize);
+  window.addEventListener('pointercancel',finishResize);
+  resizeGrip.addEventListener('lostpointercapture',finishResize);
   resizeGrip.addEventListener('keydown',event=>{
    if(!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
    event.preventDefault();const current=stageWrap.getBoundingClientRect().height;
@@ -6185,9 +6193,21 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
 (()=>{'use strict';
 const $=id=>document.getElementById(id),dock=$('trozalGlobalRatioDock'),select=$('trozalGlobalPreviewRatio'),custom=$('trozalGlobalCustomRatio');
 if(!dock||!select||window.__TROZAL_GLOBAL_RATIO__)return;window.__TROZAL_GLOBAL_RATIO__=true;
+function dockBelowPreview(){
+ const main=document.querySelector('.app > main.main')||document.querySelector('.app .main');
+ if(!main)return;
+ const preview=main.querySelector('.stagewrap');
+ if(!preview)return;
+ const info=main.querySelector('.stageinfo');
+ if(dock.parentElement!==main||dock.nextElementSibling!==(info||preview.nextElementSibling)){
+  main.insertBefore(dock,info||preview.nextSibling);
+ }
+ Object.assign(dock.style,{position:'relative',left:'auto',right:'auto',top:'auto',bottom:'auto',width:'100%',maxWidth:'100%',margin:'0 0 10px',zIndex:'20',alignSelf:'stretch',boxSizing:'border-box'});
+}
 const presets={'16:9':[16,9],'9:16':[9,16],'1:1':[1,1],'4:5':[4,5],'3:4':[3,4],'2:3':[2,3],'3:2':[3,2],'4:3':[4,3],'5:4':[5,4],'21:9':[21,9]};
 function ratio(){const pair=presets[select.value]||(select.value==='custom'?[Number($('trozalGlobalRatioWidth').value),Number($('trozalGlobalRatioHeight').value)]:[16,9]);if(!pair.every(v=>Number.isFinite(v)&&v>0))return [16,9];return pair;}
 function apply(){const [w,h]=ratio(),r=w/h,label=select.value==='custom'?w+':'+h:select.value;
+dockBelowPreview();
 custom.hidden=select.value!=='custom';
 const stage=$('stage');
 if(stage){stage.classList.add('trozal-ratio-active');const host=stage.parentElement;if(host){host.style.display='flex';host.style.justifyContent='center';host.style.alignItems='center';}
@@ -6226,6 +6246,7 @@ window.addEventListener('resize',apply,{passive:true});
 document.addEventListener('click',()=>requestAnimationFrame(()=>apply()),{capture:true});
 let ratioApplyQueued=false;const observer=new MutationObserver(()=>{if(ratioApplyQueued)return;ratioApplyQueued=true;requestAnimationFrame(()=>{ratioApplyQueued=false;apply();});});
 observer.observe(document.body,{childList:true,subtree:true});
+dockBelowPreview();
 apply();
 })();
 </script>
