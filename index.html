@@ -6002,8 +6002,7 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
    event.preventDefault();
    applyResizeAtClientY(event.clientY);
   };
-  // Chromium automation and some desktop input stacks can deliver mousemove
-  // independently of pointermove during pointer capture. Track both streams.
+  // Legacy mouse fallback for browsers that do not emit Pointer Events.
   const moveResizeMouse=event=>{
    // Mouse fallback is used only when a browser does not dispatch Pointer Events.
    if(activePointerId!==-1)return;
@@ -6042,7 +6041,7 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
   },true);
   // Window/document-level tracking survives layout reflow and descendant event handlers.
   document.addEventListener('pointermove',moveResize,{capture:true,passive:false});
-  document.addEventListener('mousemove',moveResizeMouse,{capture:true,passive:true});
+  document.addEventListener('mousemove',moveResizeMouse,{capture:true,passive:false});
   document.addEventListener('pointerup',finishResize,true);
   document.addEventListener('mouseup',finishResize,true);
   document.addEventListener('pointercancel',finishResize,true);
