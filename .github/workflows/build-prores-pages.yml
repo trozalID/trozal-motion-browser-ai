@@ -27,6 +27,7 @@ on:
       - 'render-memory-manager.js'
       - 'render-frame-store.js'
       - 'canvas-3d-studio.js'
+      - 'tests/canvas-3d-webgl2.browser.cjs'
       - 'canvas-3d-dragon-anatomy-stage7u.js'
       - 'canvas-3d-dragon-anatomy-ui-stage7u.js'
       - 'tests/canvas-3d-dragon-anatomy-stage7u.test.cjs'
@@ -243,6 +244,11 @@ jobs:
           node --check html-to-tc3d.js
           node --check tests/html-to-tc3d.test.cjs
           node tests/html-to-tc3d.test.cjs
+
+      - name: Validate WebGL2 renderer in a real browser
+        run: |
+          node --check tests/canvas-3d-webgl2.browser.cjs
+          node tests/canvas-3d-webgl2.browser.cjs
 
       - name: Validate inline JavaScript syntax
         shell: bash
