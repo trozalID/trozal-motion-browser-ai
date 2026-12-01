@@ -28,6 +28,7 @@ on:
       - 'render-frame-store.js'
       - 'canvas-3d-studio.js'
       - 'canvas-3d-tc3d.js'
+      - 'tc3d-universal-adapters.js'
       - 'html-to-tc3d.js'
       - 'tests/html-to-tc3d.test.cjs'
       - 'docs/HTML-TO-TC3D-INTELLIGENCE.md'
@@ -145,6 +146,7 @@ jobs:
           cp logo-studio.js site/logo-studio.js
           cp canvas-3d-studio.js site/canvas-3d-studio.js
           cp canvas-3d-tc3d.js site/canvas-3d-tc3d.js
+          cp tc3d-universal-adapters.js site/tc3d-universal-adapters.js
           cp html-to-tc3d.js site/html-to-tc3d.js
           mkdir -p site/schemas
           cp schemas/tc3d-1.0.0.schema.json site/schemas/tc3d-1.0.0.schema.json
@@ -219,6 +221,7 @@ jobs:
           test -s site/vendor/ffmpeg/index.js
           test -s site/vendor/ffmpeg/worker.js
           test -s site/vendor/jszip.min.js
+          test -s site/tc3d-universal-adapters.js
           test -s site/browser-gpu-health.js
           test -s site/browser-gpu-frame-pipeline.js
 
