@@ -245,11 +245,6 @@ jobs:
           node --check tests/html-to-tc3d.test.cjs
           node tests/html-to-tc3d.test.cjs
 
-      - name: Validate WebGL2 renderer in a real browser
-        run: |
-          node --check tests/canvas-3d-webgl2.browser.cjs
-          node tests/canvas-3d-webgl2.browser.cjs
-
       - name: Validate inline JavaScript syntax
         shell: bash
         run: |
@@ -511,6 +506,11 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/trozal-motion-browser-ai/__ffmpeg_smoke__.html >/dev/null; then break; fi
             sleep 1
           done
+      - name: Validate WebGL2 renderer in a real browser
+        run: |
+          node --check tests/canvas-3d-webgl2.browser.cjs
+          node tests/canvas-3d-webgl2.browser.cjs
+
           curl -fsS http://127.0.0.1:4173/trozal-motion-browser-ai/vendor/ffmpeg/index.js >/dev/null
           curl -fsS http://127.0.0.1:4173/trozal-motion-browser-ai/vendor/ffmpeg/worker.js >/dev/null
           curl -fsS http://127.0.0.1:4173/trozal-motion-browser-ai/vendor/prores-core/ffmpeg-core.js >/dev/null
