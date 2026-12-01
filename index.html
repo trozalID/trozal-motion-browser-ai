@@ -6020,7 +6020,9 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
    resizeGrip.classList.add('is-dragging');
   };
   resizeGrip.addEventListener('pointerdown',event=>{
-   if(event.button!==0&&event.pointerType==='mouse')return;
+   // Desktop mouse uses the dedicated mouse stream below; pointer events remain for touch/pen.
+   if(event.pointerType==='mouse')return;
+   if(event.button!==0)return;
    event.preventDefault();activePointerId=event.pointerId;dragStartY=event.clientY;dragStartHeight=stageWrap.getBoundingClientRect().height;
    resizeGrip.classList.add('is-dragging');
    // Window-level pointer tracking is used; avoid capture loss when the flex layout reflows.
