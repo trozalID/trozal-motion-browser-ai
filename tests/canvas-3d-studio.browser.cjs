@@ -19,6 +19,23 @@ const { chromium } = require('playwright');
     await page.waitForSelector('#trozalCanvas3DOpen',{timeout:15000});
     await page.locator('#trozalCanvas3DOpen').click();
     await page.waitForSelector('#trozal3DCanvas',{timeout:10000});
+    await page.setViewportSize({width:360,height:800});
+    await page.waitForTimeout(150);
+    const portraitLayout=await page.evaluate(()=>{
+      const rect=id=>{const e=document.getElementById(id),r=e?.getBoundingClientRect();return r?{top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth}:null;};
+      const header=rect('trozal3DHeader'),viewport=rect('trozal3DViewport'),right=rect('trozal3DRight'),renderer=rect('trozal3DRenderer');
+      const rightControls=[...document.querySelectorAll('#trozal3DRight button,#trozal3DRight select')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return{top:r.top,bottom:r.bottom,left:r.left,right:r.right};});
+      return{header,viewport,right,renderer,rightControls};
+    });
+    assert.ok(portraitLayout.header && portraitLayout.header.scrollWidth<=portraitLayout.header.clientWidth+1,'Portrait Canvas 3D header must wrap without horizontal overflow.');
+    assert.ok(portraitLayout.renderer && portraitLayout.renderer.width>0,'Renderer selection must remain visible in portrait.');
+    assert.ok(portraitLayout.viewport && portraitLayout.right && portraitLayout.right.top>=portraitLayout.viewport.bottom-1,'Preview viewport must not overlap the right-side Render/Terminal/Multi Terminal controls.');
+    assert.ok(portraitLayout.rightControls.every(r=>r.top>=portraitLayout.viewport.bottom-1),'Every visible right-panel control must remain below the preview in portrait.');
+    await page.setViewportSize({width:844,height:390});
+    await page.waitForTimeout(100);
+    assert.ok(await page.locator('#trozal3DViewport').isVisible(),'Canvas 3D preview must remain visible in landscape.');
+    await page.setViewportSize({width:1440,height:900});
+
     await page.waitForSelector('#trozalRenderEngineGroups',{timeout:10000});
     const engineGroups=await page.evaluate(()=>window.TrozalRenderEngineGroups?.getStatus?.()||[]);
     assert.ok(engineGroups.some(item=>item.group==='3D RENDER'&&item.id==='webgl2'&&item.integrated),'3D group must identify the integrated WebGL2 backend.');
