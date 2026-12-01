@@ -5983,7 +5983,7 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
    const max=Math.max(360,Math.round(window.innerHeight*.92));
    const px=Math.max(280,Math.min(max,Math.round(pixels)));
    stageWrap.style.setProperty('flex','0 0 '+px+'px','important');
-   stageWrap.style.setProperty('height',px+'px','important');
+   stageWrap.style.setProperty('height',px+'px','important');stageWrap.style.setProperty('max-height','none','important');
    stageWrap.style.setProperty('min-height','280px','important');
    stageWrap.style.setProperty('max-height','none','important');
    main.style.overflowY='auto';
@@ -6009,10 +6009,15 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
    applyResizeAtClientY(event.clientY);
   };
   const finishResize=event=>{
-   if(activePointerId===null||(event&&event.pointerId!==activePointerId))return;
+   if(activePointerId===null||(event&&event.pointerId!=null&&activePointerId!==-1&&event.pointerId!==activePointerId))return;
    const pointerId=activePointerId;activePointerId=null;
    try{if(resizeGrip.hasPointerCapture(pointerId))resizeGrip.releasePointerCapture(pointerId);}catch(_){}
    resizeGrip.classList.remove('is-dragging');
+  };
+  const beginMouseResize=event=>{
+   if(event.button!==0||activePointerId!==null)return;
+   event.preventDefault();activePointerId=-1;dragStartY=event.clientY;dragStartHeight=stageWrap.getBoundingClientRect().height;
+   resizeGrip.classList.add('is-dragging');
   };
   resizeGrip.addEventListener('pointerdown',event=>{
    if(event.button!==0&&event.pointerType==='mouse')return;
@@ -6020,6 +6025,9 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
    resizeGrip.classList.add('is-dragging');
    try{resizeGrip.setPointerCapture(event.pointerId);}catch(_){}
   });
+  // Explicit mouse fallback for browsers/automation that do not preserve
+  // pointer capture while the flex layout is changing.
+  resizeGrip.addEventListener('mousedown',beginMouseResize);
   // Window-level tracking survives layout reflow while the preview is resized.
   window.addEventListener('pointermove',moveResize,{passive:false});
   window.addEventListener('mousemove',moveResizeMouse,{passive:true});
