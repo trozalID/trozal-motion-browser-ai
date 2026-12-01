@@ -374,8 +374,8 @@ jobs:
               height: el.style.height,
               flex: el.style.flex
             }));
-            assert.equal(preview.height, '70vh', 'Preview height slider must resize the actual stage wrapper');
-            assert.match(preview.flex, /70vh/, 'Preview flex-basis must follow the selected height');
+            assert.equal(Number.parseFloat(preview.height), 700, 'Preview height slider must resize the actual stage wrapper to 70% of the 1000px viewport');
+            assert.match(preview.flex, /700px/, 'Preview flex-basis must follow the selected pixel height');
             await page.waitForSelector('#trozalDebugFab');
             await page.locator('#trozalDebugFab').click();
             await page.waitForFunction(() => document.getElementById('trozalDebugPanel')?.classList.contains('open'));
