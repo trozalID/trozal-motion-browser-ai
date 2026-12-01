@@ -6005,7 +6005,9 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
   // Chromium automation and some desktop input stacks can deliver mousemove
   // independently of pointermove during pointer capture. Track both streams.
   const moveResizeMouse=event=>{
-   if(activePointerId===null)return;
+   // Mouse fallback is used only when a browser does not dispatch Pointer Events.
+   if(activePointerId!==-1)return;
+   event.preventDefault();
    applyResizeAtClientY(event.clientY);
   };
   const finishResize=event=>{
@@ -6019,14 +6021,19 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
    event.preventDefault();activePointerId=-1;dragStartY=event.clientY;dragStartHeight=stageWrap.getBoundingClientRect().height;
    resizeGrip.classList.add('is-dragging');
   };
-  resizeGrip.addEventListener('pointerdown',event=>{
-   // Use one Pointer Events path for mouse, pen and touch. Playwright desktop
-   // mouse input also emits pointerdown; ignoring it leaves the resize gesture idle.
+  // Observe pointer input in the document capture phase. This runs before
+  // workspace-level handlers, which may stop propagation on pointer events.
+  // Do not use pointer capture: the preview flex layout changes during the drag.
+  document.addEventListener('pointerdown',event=>{
+   const path=typeof event.composedPath==='function'?event.composedPath():[];
+   if(event.target!==resizeGrip&&!path.includes(resizeGrip))return;
    if(event.button!==0||activePointerId!==null)return;
-   event.preventDefault();activePointerId=event.pointerId;dragStartY=event.clientY;dragStartHeight=stageWrap.getBoundingClientRect().height;
+   event.preventDefault();
+   activePointerId=event.pointerId;
+   dragStartY=event.clientY;
+   dragStartHeight=stageWrap.getBoundingClientRect().height;
    resizeGrip.classList.add('is-dragging');
-   // Window-level pointer tracking avoids capture loss while the flex layout reflows.
-  });
+  },true);
   // Explicit mouse fallback for browsers/automation that do not preserve
   // pointer capture while the flex layout is changing.
   // Capture mouse events at document level so nested workspace handlers cannot swallow drag input.
@@ -6034,11 +6041,11 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
    if(event.target===resizeGrip||resizeGrip.contains(event.target))beginMouseResize(event);
   },true);
   // Window/document-level tracking survives layout reflow and descendant event handlers.
-  window.addEventListener('pointermove',moveResize,{passive:false});
+  document.addEventListener('pointermove',moveResize,{capture:true,passive:false});
   document.addEventListener('mousemove',moveResizeMouse,{capture:true,passive:true});
-  window.addEventListener('pointerup',finishResize);
+  document.addEventListener('pointerup',finishResize,true);
   document.addEventListener('mouseup',finishResize,true);
-  window.addEventListener('pointercancel',finishResize);
+  document.addEventListener('pointercancel',finishResize,true);
   resizeGrip.addEventListener('keydown',event=>{
    if(!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
    event.preventDefault();const current=stageWrap.getBoundingClientRect().height;
