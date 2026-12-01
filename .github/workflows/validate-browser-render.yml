@@ -387,7 +387,7 @@ jobs:
             await browser.close();
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
-      - name: Verify draggable vertical Live Preview resize handle
+      - name: Verify in-panel Live Preview height slider
         run: |
           node <<'NODE'
           const { chromium } = require('playwright');
@@ -395,19 +395,30 @@ jobs:
           (async () => {
             const browser = await chromium.launch({ headless: true });
             const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+            const errors = [];
+            page.on('pageerror', e => errors.push(e.message));
             await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'domcontentloaded' });
-            const grip = page.locator('#trozalPreviewResizeGrip');
-            await grip.waitFor();
+            const slider = page.locator('#trozalPreviewHeightSlider');
+            await slider.waitFor({ state: 'visible' });
+            assert.equal(await slider.evaluate(el => el.closest('.stageinfo') !== null), true,
+              'Preview height slider must be inside the Live Preview panel');
             const preview = page.locator('.main .stagewrap');
             const before = await preview.evaluate(el => el.getBoundingClientRect().height);
-            const box = await grip.boundingBox();
-            await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-            await page.mouse.down();
-            await page.mouse.move(box.x + box.width / 2, box.y - 95, { steps: 8 });
-            await page.mouse.up();
+            const max = Number(await slider.getAttribute('max'));
+            const target = Math.min(max, Math.ceil(before + 140));
+            await slider.evaluate((el, value) => {
+              el.value = String(value);
+              el.dispatchEvent(new Event('input', { bubbles: true }));
+            }, target);
+            await page.waitForFunction(value =>
+              document.querySelector('.main .stagewrap')?.getBoundingClientRect().height >= value - 2, target);
             const after = await preview.evaluate(el => el.getBoundingClientRect().height);
-            assert.ok(after > before + 60, 'Dragging the divider upward must enlarge Live Preview');
-            await page.keyboard.press('Tab');
+            assert.ok(after > before + 60, 'Moving the in-panel height slider upward must enlarge Live Preview');
+            assert.ok(await page.locator('#trozalPreviewHeightValue').textContent().then(v => /px$/.test(v)),
+              'Live Preview height value must be shown in pixels');
+            const globalSliderValue = Number(await page.locator('#trozalCenterHeight').inputValue());
+            assert.ok(globalSliderValue > 0, 'Existing central height control must remain synchronized');
+            assert.deepEqual(errors, [], 'Slider interaction must not introduce browser runtime errors');
             await browser.close();
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
