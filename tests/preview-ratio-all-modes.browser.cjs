@@ -22,22 +22,23 @@ const { chromium } = require('playwright');
     const stageRatio=await page.locator('#stage').evaluate(el=>el.style.aspectRatio.replace(/\s+/g,''));
     assert.equal(stageRatio,'9/16','Main preview must adopt portrait ratio.');
 
-    // Full-screen Canvas 3D must not cover the global aspect-ratio dock.
+    // The ratio dock belongs directly below Live Preview, not over the workspace.
+    const placement=await dock.evaluate(el=>({
+      parent:el.parentElement?.className||'',
+      dockTop:el.getBoundingClientRect().top,
+      previewBottom:document.querySelector('.app > main.main .stagewrap')?.getBoundingClientRect().bottom||0
+    }));
+    assert.ok(placement.dockTop>=placement.previewBottom-2,'Global ratio controls must sit below Live Preview.');
+    assert.ok(await dock.isVisible(),'Global ratio control must remain visible in the editor.');
     await page.waitForSelector('#trozalCanvas3DOpen',{timeout:15000});
     await page.locator('#trozalCanvas3DOpen').click();
     await page.waitForSelector('#trozal3DViewport',{timeout:10000});
-    await page.waitForFunction(()=>{
-      const dock=document.getElementById('trozalGlobalRatioDock'),overlay=document.getElementById('trozalCanvas3DOverlay');
-      return dock&&overlay&&Number(getComputedStyle(dock).zIndex)>Number(getComputedStyle(overlay).zIndex);
-    });
-    assert.ok(await dock.isVisible(),'Global ratio control must remain visible above Canvas 3D full-screen overlay.');
-    await ratio.selectOption('9:16');
     await page.waitForFunction(()=>{
       const v=document.getElementById('trozal3DViewport');if(!v)return false;
       const r=v.getBoundingClientRect();return r.width>0&&r.height>0&&Math.abs(r.width/r.height-9/16)<0.03;
     });
     const portrait=await page.locator('#trozal3DViewport').evaluate(el=>{const r=el.getBoundingClientRect();return r.width/r.height;});
-    assert.ok(Math.abs(portrait-9/16)<0.03,'Canvas 3D viewport must honor portrait aspect ratio.');
+    assert.ok(Math.abs(portrait-9/16)<0.03,'Canvas 3D viewport must honor the selected portrait aspect ratio.');
     await ratio.selectOption('21:9');
     await page.waitForFunction(()=>{
       const r=document.getElementById('trozal3DViewport')?.getBoundingClientRect();
