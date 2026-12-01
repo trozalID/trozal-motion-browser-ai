@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
     await ratio.selectOption('9:16');
     await page.waitForFunction(()=>{
       const value=document.getElementById('stage')?.style.aspectRatio||'';
-      return value.replace(/\\s+/g,'')==='9/16';
+      return value.replace(/\s+/g,'')==='9/16';
     });
     await page.waitForSelector('#trozalCanvas3DOpen',{timeout:15000});
     await page.locator('#trozalCanvas3DOpen').click();
