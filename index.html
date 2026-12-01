@@ -5973,12 +5973,14 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
   resizeGrip.type='button';resizeGrip.id='trozalPreviewResizeGrip';resizeGrip.className='trozal-preview-resize-grip';
   resizeGrip.setAttribute('role','separator');resizeGrip.setAttribute('aria-orientation','horizontal');
   resizeGrip.setAttribute('aria-label','Geser atas atau bawah untuk mengubah tinggi Live Preview');
-  resizeGrip.setAttribute('aria-valuemin','280');resizeGrip.setAttribute('aria-valuemax',String(Math.round(window.innerHeight*.76)));
+  resizeGrip.setAttribute('aria-valuemin','280');resizeGrip.setAttribute('aria-valuemax',String(Math.round(window.innerHeight*.92)));
   resizeGrip.setAttribute('aria-valuenow',String(Math.round(stageWrap.getBoundingClientRect().height)));
   resizeGrip.title='Geser ke atas/bawah untuk memperbesar atau memperkecil Live Preview';
   stageInfo.prepend(resizeGrip);
   const applyPreviewPixels=pixels=>{
-   const max=Math.max(320,Math.round(window.innerHeight*.76));
+   // Keep sufficient headroom for a meaningful upward drag even when the
+   // initial preview already occupies most of the viewport.
+   const max=Math.max(360,Math.round(window.innerHeight*.92));
    const px=Math.max(280,Math.min(max,Math.round(pixels)));
    stageWrap.style.setProperty('flex','0 0 '+px+'px','important');
    stageWrap.style.setProperty('height',px+'px','important');
@@ -5987,7 +5989,7 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
    main.style.overflowY='auto';
    resizeGrip.setAttribute('aria-valuenow',String(px));
    const slider=main.querySelector('#trozalCenterHeight'),output=main.querySelector('#trozalCenterHeightValue');
-   if(slider){slider.value=String(Math.max(30,Math.min(76,Math.round(px/window.innerHeight*100))));}
+   if(slider){slider.max='92';slider.value=String(Math.max(30,Math.min(92,Math.round(px/window.innerHeight*100))));}
    if(output)output.textContent=Math.round(px/window.innerHeight*100)+'vh';
   };
   let dragStartY=0,dragStartHeight=0,activePointerId=null;
@@ -6031,7 +6033,7 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
    applyPreviewPixels(event.key==='Home'?280:event.key==='End'?window.innerHeight*.76:current+(event.key==='ArrowUp'?24:-24));
   });
   const bar=document.createElement('div');bar.id='trozalCenterControls';
-  bar.innerHTML='<label>Lebar panel tengah <input id="trozalCenterWidth" type="range" min="0" max="100" value="50"><output id="trozalCenterWidthValue">50%</output></label><label>Tinggi Preview <input id="trozalCenterHeight" type="range" min="30" max="76" value="48"><output id="trozalCenterHeightValue">48vh</output></label><button type="button" id="trozalCenterReset" title="Reset ukuran panel tengah">Reset</button>';
+  bar.innerHTML='<label>Lebar panel tengah <input id="trozalCenterWidth" type="range" min="0" max="100" value="50"><output id="trozalCenterWidthValue">50%</output></label><label>Tinggi Preview <input id="trozalCenterHeight" type="range" min="30" max="92" value="48"><output id="trozalCenterHeightValue">48vh</output></label><button type="button" id="trozalCenterReset" title="Reset ukuran panel tengah">Reset</button>';
   main.insertBefore(bar,main.firstChild);
   const width=bar.querySelector('#trozalCenterWidth'),height=bar.querySelector('#trozalCenterHeight');
   const setWidth=v=>{
