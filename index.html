@@ -6029,12 +6029,15 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
   });
   // Explicit mouse fallback for browsers/automation that do not preserve
   // pointer capture while the flex layout is changing.
-  resizeGrip.addEventListener('mousedown',beginMouseResize);
-  // Window-level tracking survives layout reflow while the preview is resized.
+  // Capture mouse events at document level so nested workspace handlers cannot swallow drag input.
+  document.addEventListener('mousedown',event=>{
+   if(event.target===resizeGrip||resizeGrip.contains(event.target))beginMouseResize(event);
+  },true);
+  // Window/document-level tracking survives layout reflow and descendant event handlers.
   window.addEventListener('pointermove',moveResize,{passive:false});
-  window.addEventListener('mousemove',moveResizeMouse,{passive:true});
+  document.addEventListener('mousemove',moveResizeMouse,{capture:true,passive:true});
   window.addEventListener('pointerup',finishResize);
-  window.addEventListener('mouseup',finishResize);
+  document.addEventListener('mouseup',finishResize,true);
   window.addEventListener('pointercancel',finishResize);
   resizeGrip.addEventListener('keydown',event=>{
    if(!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
