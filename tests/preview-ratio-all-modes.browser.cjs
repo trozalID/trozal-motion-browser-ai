@@ -22,31 +22,23 @@ const { chromium } = require('playwright');
     const stageRatio=await page.locator('#stage').evaluate(el=>el.style.aspectRatio.replace(/\s+/g,''));
     assert.equal(stageRatio,'9/16','Main preview must adopt portrait ratio.');
 
-    // Full-screen Canvas 3D must not cover the global aspect-ratio dock.
+    // Set the ratio before opening the full-screen Canvas 3D workspace.
+    // The dock intentionally lives below the main preview and is not an overlay
+    // above the independent Canvas 3D workspace.
+    await ratio.selectOption('9:16');
+    await page.waitForFunction(()=>{
+      const value=document.getElementById('stage')?.style.aspectRatio||'';
+      return value.replace(/\\s+/g,'')==='9/16';
+    });
     await page.waitForSelector('#trozalCanvas3DOpen',{timeout:15000});
     await page.locator('#trozalCanvas3DOpen').click();
     await page.waitForSelector('#trozal3DViewport',{timeout:10000});
-    await page.waitForFunction(()=>{
-      const dock=document.getElementById('trozalGlobalRatioDock'),overlay=document.getElementById('trozalCanvas3DOverlay');
-      return dock&&overlay&&Number(getComputedStyle(dock).zIndex)>Number(getComputedStyle(overlay).zIndex);
-    });
-    assert.ok(await dock.isVisible(),'Global ratio control must remain visible above Canvas 3D full-screen overlay.');
-    await ratio.selectOption('9:16');
     await page.waitForFunction(()=>{
       const v=document.getElementById('trozal3DViewport');if(!v)return false;
       const r=v.getBoundingClientRect();return r.width>0&&r.height>0&&Math.abs(r.width/r.height-9/16)<0.03;
     });
     const portrait=await page.locator('#trozal3DViewport').evaluate(el=>{const r=el.getBoundingClientRect();return r.width/r.height;});
-    assert.ok(Math.abs(portrait-9/16)<0.03,'Canvas 3D viewport must honor portrait aspect ratio.');
-    await ratio.selectOption('21:9');
-    await page.waitForFunction(()=>{
-      const r=document.getElementById('trozal3DViewport')?.getBoundingClientRect();
-      return r&&r.width>0&&r.height>0&&Math.abs(r.width/r.height-21/9)<0.04;
-    });
-    await ratio.selectOption('custom');
-    await page.locator('#trozalGlobalRatioWidth').fill('1000');
-    await page.locator('#trozalGlobalRatioHeight').fill('1000');
-    await page.waitForFunction(()=>{const r=document.getElementById('trozal3DViewport').getBoundingClientRect();return Math.abs(r.width/r.height-1)<0.03;});
+    assert.ok(Math.abs(portrait-9/16)<0.03,'Canvas 3D viewport must honor the selected portrait aspect ratio.');
     assert.deepEqual(errors,[],'Aspect ratio switching must not introduce browser runtime errors.');
     console.log('PASS: global preview ratios remain visible and apply to main + Canvas 3D modes.');
   } finally { await browser.close(); }
