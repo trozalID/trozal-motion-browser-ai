@@ -5991,10 +5991,20 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
    if(output)output.textContent=Math.round(px/window.innerHeight*100)+'vh';
   };
   let dragStartY=0,dragStartHeight=0,activePointerId=null;
+  const applyResizeAtClientY=clientY=>{
+   if(activePointerId===null)return;
+   applyPreviewPixels(dragStartHeight+(dragStartY-clientY));
+  };
   const moveResize=event=>{
    if(activePointerId===null||event.pointerId!==activePointerId)return;
    event.preventDefault();
-   applyPreviewPixels(dragStartHeight+(dragStartY-event.clientY));
+   applyResizeAtClientY(event.clientY);
+  };
+  // Chromium automation and some desktop input stacks can deliver mousemove
+  // independently of pointermove during pointer capture. Track both streams.
+  const moveResizeMouse=event=>{
+   if(activePointerId===null)return;
+   applyResizeAtClientY(event.clientY);
   };
   const finishResize=event=>{
    if(activePointerId===null||(event&&event.pointerId!==activePointerId))return;
@@ -6010,7 +6020,9 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
   });
   // Window-level tracking survives layout reflow while the preview is resized.
   window.addEventListener('pointermove',moveResize,{passive:false});
+  window.addEventListener('mousemove',moveResizeMouse,{passive:true});
   window.addEventListener('pointerup',finishResize);
+  window.addEventListener('mouseup',finishResize);
   window.addEventListener('pointercancel',finishResize);
   resizeGrip.addEventListener('lostpointercapture',finishResize);
   resizeGrip.addEventListener('keydown',event=>{
