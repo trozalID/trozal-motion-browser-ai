@@ -171,6 +171,14 @@ jobs:
           node --check canvas-3d-terminal.js
           node --check tests/canvas-3d-ai-theme-terminal.test.cjs
           node tests/canvas-3d-ai-theme-terminal.test.cjs
+      - name: Validate Engine Stages 7V–7X
+        run: |
+          node --check canvas-3d-rigging-stage7v.js
+          node --check canvas-3d-motion-stage7w.js
+          node --check canvas-3d-effects-stage7x.js
+          node tests/canvas-3d-rigging-stage7v.test.cjs
+          node tests/canvas-3d-motion-stage7w.test.cjs
+          node tests/canvas-3d-effects-stage7x.test.cjs
       - name: Verify checked-out test revision
         run: |
           echo "GITHUB_SHA=$GITHUB_SHA"
