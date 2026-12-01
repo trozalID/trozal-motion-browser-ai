@@ -5990,21 +5990,30 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
    if(slider){slider.value=String(Math.max(30,Math.min(76,Math.round(px/window.innerHeight*100))));}
    if(output)output.textContent=Math.round(px/window.innerHeight*100)+'vh';
   };
-  let dragStartY=0,dragStartHeight=0;
-  resizeGrip.addEventListener('pointerdown',event=>{
-   if(event.button!==0&&event.pointerType==='mouse')return;
-   event.preventDefault();dragStartY=event.clientY;dragStartHeight=stageWrap.getBoundingClientRect().height;
-   resizeGrip.setPointerCapture(event.pointerId);resizeGrip.classList.add('is-dragging');
-  });
-  resizeGrip.addEventListener('pointermove',event=>{
-   if(!resizeGrip.hasPointerCapture(event.pointerId))return;
+  let dragStartY=0,dragStartHeight=0,activePointerId=null;
+  const moveResize=event=>{
+   if(activePointerId===null||event.pointerId!==activePointerId)return;
+   event.preventDefault();
    applyPreviewPixels(dragStartHeight+(dragStartY-event.clientY));
-  });
+  };
   const finishResize=event=>{
-   if(resizeGrip.hasPointerCapture(event.pointerId))resizeGrip.releasePointerCapture(event.pointerId);
+   if(activePointerId===null||(event&&event.pointerId!==activePointerId))return;
+   const pointerId=activePointerId;activePointerId=null;
+   try{if(resizeGrip.hasPointerCapture(pointerId))resizeGrip.releasePointerCapture(pointerId);}catch(_){}
    resizeGrip.classList.remove('is-dragging');
   };
-  resizeGrip.addEventListener('pointerup',finishResize);resizeGrip.addEventListener('pointercancel',finishResize);
+  resizeGrip.addEventListener('pointerdown',event=>{
+   if(event.button!==0&&event.pointerType==='mouse')return;
+   event.preventDefault();activePointerId=event.pointerId;dragStartY=event.clientY;dragStartHeight=stageWrap.getBoundingClientRect().height;
+   resizeGrip.classList.add('is-dragging');
+   try{resizeGrip.setPointerCapture(event.pointerId);}catch(_){}
+  });
+  // Listen at window level as well as using pointer capture: layout changes during
+  // resizing can move the grip, and some browsers drop element-targeted moves.
+  window.addEventListener('pointermove',moveResize,{passive:false});
+  window.addEventListener('pointerup',finishResize);
+  window.addEventListener('pointercancel',finishResize);
+  resizeGrip.addEventListener('lostpointercapture',finishResize);
   resizeGrip.addEventListener('keydown',event=>{
    if(!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
    event.preventDefault();const current=stageWrap.getBoundingClientRect().height;
