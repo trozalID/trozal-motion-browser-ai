@@ -27,6 +27,7 @@ const { chromium } = require('playwright');
       const rightControls=[...document.querySelectorAll('#trozal3DRight button,#trozal3DRight select')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return{top:r.top,bottom:r.bottom,left:r.left,right:r.right};});
       return{header,viewport,right,renderer,rightControls};
     });
+    console.log('CANVAS3D_PORTRAIT_LAYOUT_DIAGNOSTIC', JSON.stringify(portraitLayout));
     const portraitLeft=await page.locator('#trozal3DLeft').boundingBox();
     assert.ok(portraitLayout.header && portraitLayout.header.scrollWidth<=portraitLayout.header.clientWidth+1,'Portrait Canvas 3D header must wrap without horizontal overflow.');
     assert.ok(portraitLayout.renderer && portraitLayout.renderer.width>0,'Renderer selection must remain visible in portrait.');
