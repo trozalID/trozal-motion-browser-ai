@@ -47,6 +47,23 @@ const st=document.createElement('style');st.id='trozalCanvas3DStyles';st.textCon
 
 @media(max-width:650px){#trozal3DMain > #trozal3DViewport{grid-column:1!important;grid-row:1!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/9!important;flex:none!important;margin:0!important;margin-inline:0!important;justify-self:stretch!important;align-self:stretch!important}}
 
+/* Match the merged OLLAMA Canvas 3D viewport sizing; keep the browser workspace docked below the preview. */
+#trozal3DMain{grid-template-rows:minmax(300px,48vh) minmax(150px,.42fr)!important}
+#trozal3DMain > #trozal3DViewport{height:var(--trozal-preview-height,48vh)!important;min-height:300px!important;max-height:76vh!important;align-self:start!important}
+#trozal3DWorkspace{grid-column:3;grid-row:2;min-height:150px}
+@media(max-width:1000px) and (min-width:651px){
+ #trozal3DMain{grid-template-rows:minmax(220px,48vh) minmax(130px,.38fr)!important}
+ #trozal3DMain > #trozal3DViewport{height:48vh!important;min-height:220px!important;max-height:76vh!important}
+ #trozal3DWorkspace{grid-column:3;grid-row:2;min-height:130px}
+}
+@media(max-width:650px){
+ #trozal3DMain{grid-template-rows:max-content max-content max-content max-content!important;grid-auto-rows:max-content!important}
+ #trozal3DMain > #trozal3DViewport{height:clamp(280px,44dvh,520px)!important;min-height:280px!important;max-height:520px!important;aspect-ratio:auto!important}
+ #trozal3DWorkspace{grid-column:1!important;grid-row:2!important;min-height:170px}
+ #trozal3DLeft{grid-column:1!important;grid-row:3!important}
+ #trozal3DRight{grid-column:1!important;grid-row:4!important}
+}
+
 /* Explicit mobile preview height: grid auto tracks were collapsing the aspect-ratio contribution. */
 @media(max-width:650px){
  #trozal3DMain{grid-template-rows:max-content max-content max-content max-content!important;grid-auto-rows:max-content!important}
