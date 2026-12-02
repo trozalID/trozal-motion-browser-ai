@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
     const portraitLeft=await page.locator('#trozal3DLeft').boundingBox();
     assert.ok(portraitLayout.header && portraitLayout.header.scrollWidth<=portraitLayout.header.clientWidth+1,'Portrait Canvas 3D header must wrap without horizontal overflow.');
     assert.ok(portraitLayout.renderer && portraitLayout.renderer.width>0,'Renderer selection must remain visible in portrait.');
-    assert.ok(portraitLayout.viewport && portraitLayout.viewport.width>=340 && portraitLayout.viewport.height>=300,'Portrait preview must occupy a usable full-width surface.');
+    assert.ok(portraitLayout.viewport && portraitLayout.viewport.width>=340 && portraitLayout.viewport.height>=180 && portraitLayout.viewport.height<=240,'Portrait preview must match the Professional mode 16:9 preview surface.');
     assert.ok(portraitLayout.viewport.top>=portraitLayout.header.bottom-1,'Portrait preview must start below the header.');
     assert.ok(portraitLeft && portraitLeft.y>=portraitLayout.viewport.bottom-1,'Object list must be placed after the preview, not above it.');
     assert.ok(portraitLayout.right && portraitLayout.right.top>=portraitLayout.viewport.bottom-1,'Preview viewport must not overlap the right-side Render/Terminal/Multi Terminal controls.');
@@ -38,7 +38,7 @@ const { chromium } = require('playwright');
     await page.setViewportSize({width:390,height:844});
     await page.waitForTimeout(100);
     const tallPortrait=await page.locator('#trozal3DViewport').boundingBox();
-    assert.ok(tallPortrait && tallPortrait.width>=370 && tallPortrait.height>=360,'Tall Android portrait preview must expand with the available viewport height.');
+    assert.ok(tallPortrait && tallPortrait.width>=370 && tallPortrait.height>=190 && tallPortrait.height<=240,'Tall Android portrait preview must retain the Professional mode preview dimensions.');
     await page.setViewportSize({width:844,height:390});
     await page.waitForTimeout(100);
     const landscape=await page.evaluate(()=>{
