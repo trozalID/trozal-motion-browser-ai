@@ -1,0 +1,94 @@
+name: Canvas 3D Focused Validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'canvas-3d-studio.js'
+      - 'canvas-3d-tc3d.js'
+      - 'tc3d-universal-adapters.js'
+      - 'tests/canvas-3d-studio*'
+      - 'tests/tc3d-universal-adapters*'
+      - 'tests/canvas-3d-webgpu-*'
+      - 'tests/canvas-3d-shadow-*'
+      - '.github/workflows/canvas3d-focused-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  layout-responsive:
+    name: Canvas 3D Layout — Portrait, Landscape, Desktop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright jszip
+          npx playwright install --with-deps chromium
+      - name: Start local preview server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/canvas3d-http.log 2>&1 &
+          echo $! > /tmp/canvas3d-http.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/canvas3d-http.log
+          exit 1
+      - name: Test responsive layout and full Canvas 3D browser workflow
+        run: node tests/canvas-3d-studio.browser.cjs
+      - name: Stop preview server
+        if: always()
+        run: if [ -f /tmp/canvas3d-http.pid ]; then kill "$(cat /tmp/canvas3d-http.pid)" || true; fi
+
+  studio-contract:
+    name: Canvas 3D Studio — Controls and Scene Contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check studio syntax and UI/scene contract
+        run: |
+          node --check canvas-3d-studio.js
+          node --check tests/canvas-3d-studio.test.cjs
+          node tests/canvas-3d-studio.test.cjs
+
+  interchange:
+    name: TC3D Interchange — Adapter and Round-trip Contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate TC3D adapter syntax and round-trip
+        run: |
+          node --check canvas-3d-tc3d.js
+          node --check tc3d-universal-adapters.js
+          node --check tests/tc3d-universal-adapters.test.cjs
+          node tests/tc3d-universal-adapters.test.cjs
+
+  renderer-lighting:
+    name: Canvas 3D Renderer — WebGPU Textures, HDRI and Shadows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate WebGPU texture, HDRI and shadow pipelines
+        run: |
+          node --check canvas-3d-studio.js
+          node --check tests/canvas-3d-webgpu-textures.test.cjs
+          node tests/canvas-3d-webgpu-textures.test.cjs
+          node --check tests/canvas-3d-webgpu-hdri.test.cjs
+          node tests/canvas-3d-webgpu-hdri.test.cjs
+          node --check tests/canvas-3d-shadow-depth.test.cjs
+          node tests/canvas-3d-shadow-depth.test.cjs
