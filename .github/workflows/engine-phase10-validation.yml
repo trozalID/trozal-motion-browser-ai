@@ -1,0 +1,18 @@
+name: Engine Phase 10 Advanced Deformation Validation
+on:
+  pull_request:
+    paths:
+      - 'canvas-3d-engine-phase10-deformation.js'
+      - 'tests/engine-phase10-deformation.test.cjs'
+      - '.github/workflows/engine-phase10-validation.yml'
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check canvas-3d-engine-phase10-deformation.js
+      - run: node --test tests/engine-phase10-deformation.test.cjs

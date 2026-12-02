@@ -1,0 +1,5 @@
+const test=require('node:test'),assert=require('node:assert/strict'),D=require('../canvas-3d-engine-phase10-deformation.js');
+test('composes weighted shape deltas deterministically',()=>{const r=D.evaluate({positions:[0,0,0],targets:[[1,0,0],[0,2,0]],weights:[.5,.25]});assert.deepEqual(r.positions,[.5,.5,0]);assert.equal(r.stats.vertices,1);});
+test('applies pose-driven corrective shapes with smooth range',()=>{const p=D.evaluateCorrectives([0,0,0],[{driver:'jaw',range:[0,1],deltas:[0,0,2]}],{jaw:.5});assert.deepEqual(p,[0,0,1]);});
+test('reports bounds and rejects malformed deltas',()=>{assert.deepEqual(D.bounds([-1,2,3,4,-2,1]).min,[-1,-2,1]);assert.throws(()=>D.applyDeltas([0,0,0],[[1]], [1]),/delta/);});
+test('stable cache key reflects pose and weights',()=>{assert.notEqual(D.cacheKey({positions:[0,0,0],pose:{jaw:0}}),D.cacheKey({positions:[0,0,0],pose:{jaw:1}}));});
