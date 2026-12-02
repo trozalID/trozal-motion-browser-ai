@@ -140,6 +140,10 @@ on:
       - 'canvas-3d-engine-phase6.js'
       - 'tests/engine-phase6.test.cjs'
       - 'tc3d-stage9-editor.js'
+      - 'tc3d-stage10-asset-assembly.js'
+      - 'tc3d-stage10-asset-ui.js'
+      - 'tests/tc3d-stage10-asset-assembly.test.cjs'
+      - '.github/workflows/tc3d-stage10-validation.yml'
       - 'tc3d-stage9-editor-ui.js'
       - 'tests/tc3d-stage9-editor.test.cjs'
       - '.github/workflows/tc3d-stage9-validation.yml'
@@ -227,6 +231,8 @@ jobs:
           cp tc3d-stage8h-package-ui.js site/tc3d-stage8h-package-ui.js
           cp tc3d-stage9-editor.js site/tc3d-stage9-editor.js
           cp tc3d-stage9-editor-ui.js site/tc3d-stage9-editor-ui.js
+          cp tc3d-stage10-asset-assembly.js site/tc3d-stage10-asset-assembly.js
+          cp tc3d-stage10-asset-ui.js site/tc3d-stage10-asset-ui.js
           mkdir -p site/schemas
           cp schemas/tc3d-1.0.0.schema.json site/schemas/tc3d-1.0.0.schema.json
           cp canvas-3d-skeletal.js site/canvas-3d-skeletal.js
@@ -681,6 +687,16 @@ jobs:
           node --test tests/engine-phase10-deformation.test.cjs
           grep -q 'canvas-3d-engine-phase10-deformation.js' site/index.html
           test -s site/canvas-3d-engine-phase10-deformation.js
+
+      - name: Validate TC3D Stage 10 Asset Import & Scene Assembly
+        run: |
+          node --check tc3d-stage10-asset-assembly.js
+          node --check tc3d-stage10-asset-ui.js
+          node --test tests/tc3d-stage10-asset-assembly.test.cjs
+          grep -q 'tc3d-stage10-asset-assembly.js' site/index.html
+          grep -q 'tc3d-stage10-asset-ui.js' site/index.html
+          test -s site/tc3d-stage10-asset-assembly.js
+          test -s site/tc3d-stage10-asset-ui.js
 
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'
