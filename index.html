@@ -6195,9 +6195,9 @@ if(frame){frame.style.aspectRatio=w+'/'+h;frame.style.width='100%';frame.style.h
 const viewport=$('trozal3DViewport');
 if(viewport){
   const main=viewport.parentElement;
-  const tracks=main?getComputedStyle(main).gridTemplateColumns.split(/\s+/):[];
-  const centerTrack=tracks.length>=2?parseFloat(tracks[1]):0;
-  const availableW=Math.max(1,centerTrack||viewport.getBoundingClientRect().width);
+  // Use the laid-out center viewport width. A computed grid track such as `1fr`
+  // parses as 1 with parseFloat(), collapsing the preview to a 1px-wide strip.
+  const availableW=Math.max(1,viewport.getBoundingClientRect().width);
   const availableH=Math.max(1,main?.clientHeight||viewport.getBoundingClientRect().height);
   let vw=Math.min(availableW,availableH*r),vh=vw/r;
   if(vh>availableH){vh=availableH;vw=vh*r;}
