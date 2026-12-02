@@ -29,6 +29,7 @@ const {chromium}=require('playwright');
    }
    return {context:true,version:gl.getParameter(gl.VERSION),shading:gl.getParameter(gl.SHADING_LANGUAGE_VERSION),width:w,height:h,visiblePixels:visible,nonBackgroundPixels:nonBackground,uniqueColorBins:unique.size,glError:gl.getError(),renderer:window.TROZAL_CANVAS_3D.status.renderer||null};
   });
+  console.log('WEBGL2_PIXEL_DIAGNOSTIC',JSON.stringify(result));
   assert.equal(result.context,true,'WebGL2 context must be created');
   assert.match(result.version,/WebGL 2/i,'Renderer must use WebGL 2');
   assert.ok(result.width>0&&result.height>0,'Canvas must have non-zero drawing buffer');
