@@ -36,6 +36,10 @@ const st=document.createElement('style');st.id='trozalCanvas3DStyles';st.textCon
 #trozal3DLeft{grid-column:1;grid-row:1/3}#trozal3DLeftSplitter{grid-column:2;grid-row:1/3}#trozal3DViewport{grid-column:3;grid-row:1;min-width:0;min-height:0;width:100%;height:100%;max-height:none}
 #trozal3DWorkspace{grid-column:3;grid-row:2;min-width:0;min-height:0;overflow:hidden;border:1px solid #25445b;border-radius:9px;background:linear-gradient(155deg,#10243a,#0b1726);display:flex;flex-direction:column}
 #trozal3DRightSplitter{grid-column:4;grid-row:1/3}#trozal3DRight{grid-column:5;grid-row:1/3}
+/* Keep the preview's positioned canvases inside their own stacking context. Without this, the canvas can paint over the workspace and side-panel controls when grid rows compress. */
+#trozal3DViewport{position:relative;z-index:0;isolation:isolate}
+#trozal3DWorkspace,#trozal3DLeft,#trozal3DRight{position:relative;z-index:1}
+
 .trozal3d-splitter{position:relative;z-index:8;min-width:7px;cursor:col-resize;touch-action:none;border-radius:6px;background:#152d41;outline:none;align-self:stretch}
 .trozal3d-splitter:before{content:"";position:absolute;left:2px;top:calc(50% - 22px);height:44px;width:3px;border-radius:4px;background:#4e829a}
 .trozal3d-splitter:hover,.trozal3d-splitter:focus-visible,.trozal3d-splitter.dragging{background:#24516a;box-shadow:0 0 0 1px #5ad5e8}
