@@ -46,6 +46,15 @@ const st=document.createElement('style');st.id='trozalCanvas3DStyles';st.textCon
 @media(max-width:650px){#trozal3DMain{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;overflow:auto}#trozal3DLeftSplitter,#trozal3DRightSplitter{display:none}#trozal3DViewport{grid-column:1;grid-row:1;min-height:0;height:auto;max-height:none;aspect-ratio:16/9;width:100%;margin:0!important;margin-inline:0!important}#trozal3DWorkspace{grid-column:1;grid-row:2;min-height:170px}#trozal3DLeft{grid-column:1;grid-row:3;max-height:190px}#trozal3DRight{grid-column:1;grid-row:4;max-height:none}}
 
 @media(max-width:650px){#trozal3DMain > #trozal3DViewport{grid-column:1!important;grid-row:1!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/9!important;flex:none!important;margin:0!important;margin-inline:0!important;justify-self:stretch!important;align-self:stretch!important}}
+
+/* Explicit mobile preview height: grid auto tracks were collapsing the aspect-ratio contribution. */
+@media(max-width:650px){
+ #trozal3DMain{grid-template-rows:max-content max-content max-content max-content!important;grid-auto-rows:max-content!important}
+ #trozal3DMain > #trozal3DViewport{box-sizing:border-box!important;width:100%!important;height:calc((100vw - 12px)*0.5625)!important;min-height:180px!important;max-height:none!important;aspect-ratio:16/9!important;align-self:start!important;justify-self:stretch!important}
+ #trozal3DWorkspace{grid-column:1!important;grid-row:2!important}
+ #trozal3DLeft{grid-column:1!important;grid-row:3!important}
+ #trozal3DRight{grid-column:1!important;grid-row:4!important}
+}
 `;document.head.appendChild(st);
 const overlay=document.createElement('div');overlay.id='trozalCanvas3DOverlay';overlay.innerHTML=`
 <div id="trozalCanvas3DApp">
