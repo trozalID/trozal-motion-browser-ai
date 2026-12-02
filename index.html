@@ -6194,9 +6194,24 @@ if(mode5){mode5.style.aspectRatio=w+'/'+h;mode5.style.width='100%';mode5.style.m
 if(frame){frame.style.aspectRatio=w+'/'+h;frame.style.width='100%';frame.style.height='auto';frame.style.display='block';}
 const viewport=$('trozal3DViewport');
 if(viewport){
+  // Keep Canvas 3D's own ratio state in sync with the global ratio selector.
+  // Otherwise its internal resize() continues using the default 16:9 ratio.
+  const internalRatio=$('trozal3DPreviewRatio');
+  const internalWidth=$('trozal3DPreviewWidth');
+  const internalHeight=$('trozal3DPreviewHeight');
+  if(internalWidth&&internalHeight){
+    const [customWidth,customHeight]=select.value==='custom'?[Number($('trozalGlobalRatioWidth').value),Number($('trozalGlobalRatioHeight').value)]:ratio();
+    internalWidth.value=String(Math.max(1,Math.min(8192,customWidth)));
+    internalHeight.value=String(Math.max(1,Math.min(8192,customHeight)));
+    internalWidth.dispatchEvent(new Event('input',{bubbles:true}));
+    internalHeight.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  if(internalRatio&&internalRatio.value!==select.value){
+    internalRatio.value=select.value;
+    internalRatio.dispatchEvent(new Event('change',{bubbles:true}));
+  }
   const main=viewport.parentElement;
-  // Use the laid-out center viewport width. A computed grid track such as `1fr`
-  // parses as 1 with parseFloat(), collapsing the preview to a 1px-wide strip.
+  // Use the laid-out viewport width, then size it to the globally selected ratio.
   const availableW=Math.max(1,viewport.getBoundingClientRect().width);
   const availableH=Math.max(1,main?.clientHeight||viewport.getBoundingClientRect().height);
   let vw=Math.min(availableW,availableH*r),vh=vw/r;
