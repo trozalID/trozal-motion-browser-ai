@@ -88,6 +88,8 @@ const st=document.createElement('style');st.id='trozalCanvas3DStyles';st.textCon
  #trozal3DMain{grid-template-columns:minmax(220px,255px) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(60px,.25fr)!important;column-gap:10px!important;row-gap:6px!important;padding:6px!important;overflow:hidden!important}
  #trozal3DLeft{grid-column:1!important;grid-row:1/3!important;min-width:0!important;max-height:none!important;overflow:auto!important}
  #trozal3DLeftSplitter,#trozal3DRightSplitter,#trozal3DRight{display:none!important}
+ /* Keep the 16:9 preview inside the real space between the 42px header and 76px timeline. */
+ #trozal3DMain > #trozal3DViewport{width:min(100%,calc((100dvh - 124px)*1.7777778))!important;height:auto!important;min-height:160px!important;max-height:calc(100dvh - 124px)!important;aspect-ratio:16/9!important;align-self:center!important;justify-self:center!important}
  #trozal3DViewport{grid-column:2!important;grid-row:1!important;width:min(100%,calc(48vh * 1.7777778))!important;height:auto!important;min-height:0!important;max-height:calc(100% - 4px)!important;aspect-ratio:16/9!important;justify-self:center!important;align-self:center!important}
  #trozal3DWorkspace{grid-column:2!important;grid-row:2!important;min-height:60px!important;max-height:100%!important}
 }
