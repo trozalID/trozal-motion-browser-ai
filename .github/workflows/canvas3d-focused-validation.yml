@@ -1,6 +1,9 @@
 name: Canvas 3D Focused Validation
 
 on:
+  push:
+    branches:
+      - feature/canvas3d-three-column-preview-ratio-browser
   pull_request:
     branches: [main]
     paths:
