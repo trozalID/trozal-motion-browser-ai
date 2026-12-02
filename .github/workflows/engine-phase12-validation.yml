@@ -5,6 +5,12 @@ on:
       - 'canvas-3d-engine-phase12-renderer-gpu.js'
       - 'tests/engine-phase12-renderer-gpu.test.cjs'
       - '.github/workflows/engine-phase12-validation.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'canvas-3d-engine-phase12-renderer-gpu.js'
+      - 'tests/engine-phase12-renderer-gpu.test.cjs'
+      - '.github/workflows/engine-phase12-validation.yml'
   workflow_dispatch:
 jobs:
   validate:
