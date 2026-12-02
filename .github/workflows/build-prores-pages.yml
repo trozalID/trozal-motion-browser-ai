@@ -164,6 +164,9 @@ on:
       - '.github/workflows/engine-phase9-validation.yml'
       - 'tests/engine-phase8-rigging.test.cjs'
       - '.github/workflows/engine-phase8-validation.yml'
+      - 'canvas-3d-engine-phase12-renderer-gpu.js'
+      - 'tests/engine-phase12-renderer-gpu.test.cjs'
+      - '.github/workflows/engine-phase12-validation.yml'
       - '.github/workflows/build-prores-pages.yml'
   workflow_dispatch:
 
@@ -274,6 +277,7 @@ jobs:
           cp canvas-3d-engine-phase9-gpu-skinning.js site/canvas-3d-engine-phase9-gpu-skinning.js
           cp canvas-3d-engine-phase10-deformation.js site/canvas-3d-engine-phase10-deformation.js
           cp canvas-3d-engine-phase11-unified-deformation.js site/canvas-3d-engine-phase11-unified-deformation.js
+          cp canvas-3d-engine-phase12-renderer-gpu.js site/canvas-3d-engine-phase12-renderer-gpu.js
           cp canvas-3d-ai-theme-studio.js site/canvas-3d-ai-theme-studio.js
           cp canvas-3d-terminal.js site/canvas-3d-terminal.js
           cp canvas-3d-multi-terminal.js site/canvas-3d-multi-terminal.js
@@ -716,6 +720,13 @@ jobs:
           grep -q 'tc3d-stage10-asset-ui.js' site/index.html
           test -s site/tc3d-stage10-asset-assembly.js
           test -s site/tc3d-stage10-asset-ui.js
+
+      - name: Validate Engine Phase 12 WebGL2 GPU deformation runtime
+        run: |
+          node --check canvas-3d-engine-phase12-renderer-gpu.js
+          node --test tests/engine-phase12-renderer-gpu.test.cjs
+          grep -q 'canvas-3d-engine-phase12-renderer-gpu.js' site/index.html
+          test -s site/canvas-3d-engine-phase12-renderer-gpu.js
 
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'
