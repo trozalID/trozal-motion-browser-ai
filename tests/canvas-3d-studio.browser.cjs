@@ -38,8 +38,12 @@ const { chromium } = require('playwright');
     assert.ok(portraitLayout.rightControls.every(r=>r.top>=portraitLayout.viewport.bottom-1),'Every visible right-panel control must remain below the preview in portrait.');
     await page.setViewportSize({width:390,height:844});
     await page.waitForTimeout(100);
+    const tallPageMetrics=await page.evaluate(()=>{
+      const rect=selector=>{const e=document.querySelector(selector),r=e?.getBoundingClientRect(),s=e?getComputedStyle(e):null;return r?{x:r.x,width:r.width,height:r.height,cssWidth:s.width,maxWidth:s.maxWidth,minWidth:s.minWidth,position:s.position}:null;};
+      return{innerWidth,innerHeight,clientWidth:document.documentElement.clientWidth,body:rect('body'),overlay:rect('#trozalCanvas3DOverlay'),app:rect('#trozalCanvas3DApp'),main:rect('#trozal3DMain'),viewport:rect('#trozal3DViewport'),visualViewport:window.visualViewport?{width:visualViewport.width,height:visualViewport.height,scale:visualViewport.scale}:null};
+    });
     const tallPortrait=await page.locator('#trozal3DViewport').boundingBox();
-    console.log('CANVAS3D_TALL_PORTRAIT_DIAGNOSTIC',JSON.stringify(tallPortrait));
+    console.log('CANVAS3D_TALL_PORTRAIT_DIAGNOSTIC',JSON.stringify({tallPageMetrics,tallPortrait}));
     assert.ok(tallPortrait && tallPortrait.width>=370 && tallPortrait.height>=190 && tallPortrait.height<=240,'Tall Android portrait preview must retain the Professional mode preview dimensions; actual='+JSON.stringify(tallPortrait));
     await page.setViewportSize({width:844,height:390});
     await page.waitForTimeout(100);
