@@ -67,7 +67,7 @@ const st=document.createElement('style');st.id='trozalCanvas3DStyles';st.textCon
 /* Explicit mobile preview height: grid auto tracks were collapsing the aspect-ratio contribution. */
 @media(max-width:650px){
  #trozal3DMain{grid-template-rows:max-content max-content max-content max-content!important;grid-auto-rows:max-content!important}
- #trozal3DMain > #trozal3DViewport{box-sizing:border-box!important;width:100%!important;height:calc((100vw - 12px)*0.5625)!important;min-height:180px!important;max-height:none!important;aspect-ratio:16/9!important;align-self:start!important;justify-self:stretch!important}
+ #trozal3DMain > #trozal3DViewport{box-sizing:border-box!important;width:calc(100vw - 12px)!important;max-width:calc(100vw - 12px)!important;height:calc((100vw - 12px)*0.5625)!important;min-height:180px!important;max-height:none!important;aspect-ratio:16/9!important;align-self:start!important;justify-self:stretch!important}
  #trozal3DWorkspace{grid-column:1!important;grid-row:2!important}
  #trozal3DLeft{grid-column:1!important;grid-row:3!important}
  #trozal3DRight{grid-column:1!important;grid-row:4!important}
