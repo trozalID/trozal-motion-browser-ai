@@ -141,6 +141,10 @@ on:
       - 'tests/engine-phase6.test.cjs'
       - 'tc3d-stage9-editor.js'
       - 'tc3d-stage9-editor-ui.js'
+      - 'tc3d-stage10-asset-assembly.js'
+      - 'tc3d-stage10-asset-ui.js'
+      - 'tests/tc3d-stage10-asset-assembly.test.cjs'
+      - '.github/workflows/tc3d-stage10-validation.yml'
       - 'tests/tc3d-stage9-editor.test.cjs'
       - '.github/workflows/tc3d-stage9-validation.yml'
       - '.github/workflows/engine-phase6-validation.yml'
@@ -221,6 +225,8 @@ jobs:
           cp tc3d-stage8h-package-ui.js site/tc3d-stage8h-package-ui.js
           cp tc3d-stage9-editor.js site/tc3d-stage9-editor.js
           cp tc3d-stage9-editor-ui.js site/tc3d-stage9-editor-ui.js
+          cp tc3d-stage10-asset-assembly.js site/tc3d-stage10-asset-assembly.js
+          cp tc3d-stage10-asset-ui.js site/tc3d-stage10-asset-ui.js
           mkdir -p site/schemas
           cp schemas/tc3d-1.0.0.schema.json site/schemas/tc3d-1.0.0.schema.json
           cp canvas-3d-skeletal.js site/canvas-3d-skeletal.js
@@ -349,6 +355,16 @@ jobs:
           grep -q 'canvas-3d-engine-phase8-rigging.js' site/index.html
           test -s site/canvas-3d-engine-phase8-rigging.js
           test -s site/canvas-3d-engine-phase6.js
+
+      - name: Validate TC3D Stage 10 Asset Import & Scene Assembly
+        run: |
+          node --check tc3d-stage10-asset-assembly.js
+          node --check tc3d-stage10-asset-ui.js
+          node --test tests/tc3d-stage10-asset-assembly.test.cjs
+          grep -q 'tc3d-stage10-asset-assembly.js' site/index.html
+          grep -q 'tc3d-stage10-asset-ui.js' site/index.html
+          test -s site/tc3d-stage10-asset-assembly.js
+          test -s site/tc3d-stage10-asset-ui.js
 
       - name: Test HTML-to-TC3D Intelligence Converter
         run: |
