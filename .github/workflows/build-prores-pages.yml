@@ -104,6 +104,7 @@ on:
       - 'tests/ffmpeg-wasm-runtime-smoke.browser.cjs'
       - 'tests/js-motion-studio-real-video-export.browser.cjs'
       - 'tests/js-motion-studio-export-matrix.browser.cjs'
+      - 'tests/engine-phase5-png-sequence.browser.cjs'
       # Stage 7D shadow-mapping validation and its planning/implementation changes.
       - 'tests/canvas-3d-shadow-depth.test.cjs'
       - 'docs/CANVAS-3D-STAGE-7D-SHADOW-MAPPING.md'
@@ -559,6 +560,8 @@ jobs:
           node tests/ffmpeg-wasm-runtime-smoke.browser.cjs
           node tests/js-motion-studio-real-video-export.browser.cjs
           node tests/js-motion-studio-export-matrix.browser.cjs
+          node --check tests/engine-phase5-png-sequence.browser.cjs
+          node tests/engine-phase5-png-sequence.browser.cjs
           node --check canvas-3d-organic.js
           node --check tests/canvas-3d-organic.test.cjs
           node tests/canvas-3d-organic.test.cjs
