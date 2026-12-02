@@ -155,6 +155,9 @@ on:
       - 'canvas-3d-engine-phase8-rigging.js'
       - 'canvas-3d-engine-phase9-gpu-skinning.js'
       - 'canvas-3d-engine-phase10-deformation.js'
+      - 'canvas-3d-engine-phase11-unified-deformation.js'
+      - 'tests/engine-phase11-unified-deformation.test.cjs'
+      - '.github/workflows/engine-phase11-validation.yml'
       - 'tests/engine-phase10-deformation.test.cjs'
       - '.github/workflows/engine-phase10-validation.yml'
       - 'tests/engine-phase9-gpu-skinning.test.cjs'
@@ -270,6 +273,7 @@ jobs:
           cp canvas-3d-engine-phase8-rigging.js site/canvas-3d-engine-phase8-rigging.js
           cp canvas-3d-engine-phase9-gpu-skinning.js site/canvas-3d-engine-phase9-gpu-skinning.js
           cp canvas-3d-engine-phase10-deformation.js site/canvas-3d-engine-phase10-deformation.js
+          cp canvas-3d-engine-phase11-unified-deformation.js site/canvas-3d-engine-phase11-unified-deformation.js
           cp canvas-3d-ai-theme-studio.js site/canvas-3d-ai-theme-studio.js
           cp canvas-3d-terminal.js site/canvas-3d-terminal.js
           cp canvas-3d-multi-terminal.js site/canvas-3d-multi-terminal.js
@@ -691,6 +695,10 @@ jobs:
           node --test tests/engine-phase10-deformation.test.cjs
           grep -q 'canvas-3d-engine-phase10-deformation.js' site/index.html
           test -s site/canvas-3d-engine-phase10-deformation.js
+          node --check canvas-3d-engine-phase11-unified-deformation.js
+          node --test tests/engine-phase11-unified-deformation.test.cjs
+          grep -q 'canvas-3d-engine-phase11-unified-deformation.js' site/index.html
+          test -s site/canvas-3d-engine-phase11-unified-deformation.js
 
       - name: Validate TC3D Stage 11 Material Texture
         run: |
