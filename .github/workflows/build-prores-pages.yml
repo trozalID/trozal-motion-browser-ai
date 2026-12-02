@@ -146,6 +146,9 @@ on:
       - '.github/workflows/engine-phase6-validation.yml'
       - 'tests/canvas-3d-engine-phase3-4.test.cjs'
       - 'canvas-3d-engine-phase8-rigging.js'
+      - 'canvas-3d-engine-phase9-gpu-skinning.js'
+      - 'tests/engine-phase9-gpu-skinning.test.cjs'
+      - '.github/workflows/engine-phase9-validation.yml'
       - 'tests/engine-phase8-rigging.test.cjs'
       - '.github/workflows/engine-phase8-validation.yml'
       - '.github/workflows/build-prores-pages.yml'
@@ -252,6 +255,7 @@ jobs:
           cp canvas-3d-engine-phase6.js site/canvas-3d-engine-phase6.js
           cp canvas-3d-engine-phase7.js site/canvas-3d-engine-phase7.js
           cp canvas-3d-engine-phase8-rigging.js site/canvas-3d-engine-phase8-rigging.js
+          cp canvas-3d-engine-phase9-gpu-skinning.js site/canvas-3d-engine-phase9-gpu-skinning.js
           cp canvas-3d-ai-theme-studio.js site/canvas-3d-ai-theme-studio.js
           cp canvas-3d-terminal.js site/canvas-3d-terminal.js
           cp canvas-3d-multi-terminal.js site/canvas-3d-multi-terminal.js
@@ -340,6 +344,13 @@ jobs:
           grep -q 'tc3d-stage9-editor-ui.js' site/index.html
           test -s site/tc3d-stage9-editor.js
           test -s site/tc3d-stage9-editor-ui.js
+
+      - name: Validate Engine Phase 9 GPU skinning integration
+        run: |
+          node --check canvas-3d-engine-phase9-gpu-skinning.js
+          node --test tests/engine-phase9-gpu-skinning.test.cjs
+          grep -q 'canvas-3d-engine-phase9-gpu-skinning.js' site/index.html
+          test -s site/canvas-3d-engine-phase9-gpu-skinning.js
 
       - name: Validate Engine Phase 8 rigging and deformation
         run: |
