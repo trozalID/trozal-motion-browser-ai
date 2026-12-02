@@ -5844,7 +5844,7 @@ body[data-ui-layout="classic"] .ui-layout-btn[aria-pressed="true"]{background:#d
 @media(max-width:1050px){.ui-layout-switcher{order:4}.topright{flex-wrap:wrap}}
 @media(max-width:720px){.ui-layout-switcher{width:100%;justify-content:flex-end}.ui-layout-label{margin-right:auto}.ui-layout-btn{min-height:36px}.topbar{height:auto;min-height:42px}}
 /* BROWSER AI · CLOUD PANELS RESPONSIVE LAYOUT */
-#browserGeminiCloudPanel,#trozalBrowserVisionCloudPanel{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden}#browserGeminiCloudPanel *{min-width:0!important;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+#browserGeminiCloudPanel,#trozalBrowserVisionCloudPanel{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden}#browserGeminiCloudPanel *{min-width:0!important;max-width:100%!important;box-sizing:border-box;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-all!important}#browserGeminiCloudPanel>.row{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important}#browserGeminiCloudPanel>*{min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important;overflow-x:hidden}
 #browserGeminiCloudPanel .row,#trozalBrowserVisionCloudPanel .row{width:100%;min-width:0;align-items:stretch}
 #browserGeminiCloudPanel .row>*,#trozalBrowserVisionCloudPanel .row>*{min-width:0;max-width:100%}
 #browserGeminiCloudPanel input,#browserGeminiCloudPanel select,#trozalBrowserVisionCloudPanel input[type=file]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
@@ -6212,7 +6212,9 @@ if(viewport){
   }
   const main=viewport.parentElement;
   // Use the laid-out viewport width, then size it to the globally selected ratio.
-  const availableW=Math.max(1,viewport.getBoundingClientRect().width);
+  const mainStyle=main?getComputedStyle(main):null;
+  const mainInnerWidth=main?main.clientWidth-(parseFloat(mainStyle?.paddingLeft)||0)-(parseFloat(mainStyle?.paddingRight)||0):viewport.getBoundingClientRect().width;
+  const availableW=Math.max(1,mainInnerWidth);
   const availableH=Math.max(1,main?.clientHeight||viewport.getBoundingClientRect().height);
   let vw=Math.min(availableW,availableH*r),vh=vw/r;
   if(vh>availableH){vh=availableH;vw=vh*r;}
