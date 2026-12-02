@@ -72,6 +72,22 @@ const st=document.createElement('style');st.id='trozalCanvas3DStyles';st.textCon
  #trozal3DLeft{grid-column:1!important;grid-row:3!important}
  #trozal3DRight{grid-column:1!important;grid-row:4!important}
 }
+
+/* Match Professional workspace geometry: 910px-capped 16:9 stage, with its responsive two-column breakpoint. */
+@media(min-width:1051px){
+ #trozal3DMain{grid-template-columns:minmax(220px,290px) 7px minmax(380px,1fr) 7px minmax(220px,290px)!important;grid-template-rows:minmax(0,1fr) minmax(150px,.42fr)!important}
+ #trozal3DViewport{grid-column:3!important;grid-row:1!important;width:min(100%,910px)!important;height:auto!important;min-height:0!important;max-height:76vh!important;aspect-ratio:16/9!important;justify-self:center!important;align-self:center!important}
+ #trozal3DWorkspace{grid-column:3!important;grid-row:2!important;min-height:150px!important}
+}
+@media(min-width:651px) and (max-width:1050px){
+ /* Professional mode hides its right sidebar at this width; keep the preview as the wide center stage. */
+ #trozal3DMain{grid-template-columns:minmax(220px,255px) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(60px,.25fr)!important;column-gap:10px!important;row-gap:6px!important;padding:6px!important;overflow:hidden!important}
+ #trozal3DLeft{grid-column:1!important;grid-row:1/3!important;min-width:0!important;max-height:none!important;overflow:auto!important}
+ #trozal3DLeftSplitter,#trozal3DRightSplitter,#trozal3DRight{display:none!important}
+ #trozal3DViewport{grid-column:2!important;grid-row:1!important;width:min(100%,calc(48vh * 1.7777778))!important;height:auto!important;min-height:0!important;max-height:calc(100% - 4px)!important;aspect-ratio:16/9!important;justify-self:center!important;align-self:center!important}
+ #trozal3DWorkspace{grid-column:2!important;grid-row:2!important;min-height:60px!important;max-height:100%!important}
+}
+
 `;document.head.appendChild(st);
 const overlay=document.createElement('div');overlay.id='trozalCanvas3DOverlay';overlay.innerHTML=`
 <div id="trozalCanvas3DApp">
