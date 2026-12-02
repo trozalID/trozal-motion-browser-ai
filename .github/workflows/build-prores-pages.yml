@@ -141,6 +141,10 @@ on:
       - 'tests/engine-phase6.test.cjs'
       - '.github/workflows/engine-phase6-validation.yml'
       - 'tests/canvas-3d-engine-phase3-4.test.cjs'
+      - 'tc3d-stage9-editor.js'
+      - 'tc3d-stage9-editor-ui.js'
+      - 'tests/tc3d-stage9-editor.test.cjs'
+      - '.github/workflows/tc3d-stage9-validation.yml'
       - '.github/workflows/build-prores-pages.yml'
   workflow_dispatch:
 
@@ -212,6 +216,8 @@ jobs:
           cp tc3d-stage8g-payload-verification.js site/tc3d-stage8g-payload-verification.js
           cp tc3d-stage8h-package-roundtrip.js site/tc3d-stage8h-package-roundtrip.js
           cp tc3d-stage8h-package-ui.js site/tc3d-stage8h-package-ui.js
+          cp tc3d-stage9-editor.js site/tc3d-stage9-editor.js
+          cp tc3d-stage9-editor-ui.js site/tc3d-stage9-editor-ui.js
           mkdir -p site/schemas
           cp schemas/tc3d-1.0.0.schema.json site/schemas/tc3d-1.0.0.schema.json
           cp canvas-3d-skeletal.js site/canvas-3d-skeletal.js
@@ -316,6 +322,17 @@ jobs:
           grep -q 'tc3d-stage8h-package-ui.js' site/index.html
           test -s site/tc3d-stage8h-package-roundtrip.js
           test -s site/tc3d-stage8h-package-ui.js
+ 
+      - name: Validate TC3D Stage 9 Visual Scene & Asset Editor
+        run: |
+          node --check tc3d-stage9-editor.js
+          node --check tc3d-stage9-editor-ui.js
+          node --check tests/tc3d-stage9-editor.test.cjs
+          node --test tests/tc3d-stage9-editor.test.cjs
+          grep -q 'tc3d-stage9-editor.js' site/index.html
+          grep -q 'tc3d-stage9-editor-ui.js' site/index.html
+          test -s site/tc3d-stage9-editor.js
+          test -s site/tc3d-stage9-editor-ui.js
           grep -q 'canvas-3d-engine-phase6.js' site/index.html
           grep -q 'canvas-3d-engine-phase7.js' site/index.html
           test -s site/canvas-3d-engine-phase7.js
