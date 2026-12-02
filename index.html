@@ -6153,6 +6153,15 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
 #trozalGlobalRatioDock output{pointer-events:none;color:#a8e9ff;font-variant-numeric:tabular-nums}
 #stage.trozal-ratio-active{margin-inline:auto!important;max-width:100%!important;min-height:0!important;overflow:hidden}
 @media(max-width:700px){#trozalGlobalRatioDock{left:8px;right:8px;top:56px;bottom:auto;max-width:none;gap:4px}#trozalGlobalRatioDock select{max-width:82px}}
+
+/* CLOUD PANEL MOBILE FIX: prevent its sidebar/flex ancestors from shrinking below viewport width. */
+@media(max-width:560px){
+ .app{width:100%;min-width:0;max-width:100%}
+ .sidebar{display:block;width:100%;min-width:0;max-width:100%;flex:0 0 auto}
+ .sidebar .panel{display:block;width:100%;min-width:0;max-width:100%;flex:0 0 auto}
+ #browserGeminiCloudPanel{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;flex:0 0 100%!important;align-self:stretch!important}
+ #browserGeminiCloudPanel>*{min-width:0!important;max-width:100%!important}
+}
 </style>
 <div id="trozalGlobalRatioDock" role="region" aria-label="Rasio preview global">
 <strong>PREVIEW RATIO · ALL MODES</strong>
