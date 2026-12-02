@@ -94,6 +94,18 @@ const st=document.createElement('style');st.id='trozalCanvas3DStyles';st.textCon
  #trozal3DWorkspace{grid-column:2!important;grid-row:2!important;min-height:60px!important;max-height:100%!important}
 }
 
+/* LANDSCAPE FIX: keep the preview in the actual center grid track below the header. */
+@media(max-height:520px) and (min-width:651px) and (max-width:1000px){
+ #trozalCanvas3DApp{grid-template-rows:42px minmax(0,1fr) 76px!important;height:100dvh!important;min-height:0!important}
+ #trozal3DMain{grid-template-columns:minmax(135px,var(--trozal-left-width)) 7px minmax(230px,1fr) 7px minmax(165px,var(--trozal-right-width))!important;grid-template-rows:minmax(160px,1fr) minmax(60px,.25fr)!important;min-height:0!important;overflow:hidden!important}
+ #trozal3DLeft{grid-column:1!important;grid-row:1/3!important;min-height:0!important}
+ #trozal3DLeftSplitter{grid-column:2!important;grid-row:1/3!important;display:block!important}
+ #trozal3DViewport{grid-column:3!important;grid-row:1!important;position:relative!important;top:auto!important;left:auto!important;transform:none!important;width:100%!important;height:100%!important;min-width:0!important;min-height:160px!important;max-height:100%!important;aspect-ratio:auto!important;align-self:stretch!important;justify-self:stretch!important;margin:0!important}
+ #trozal3DWorkspace{grid-column:3!important;grid-row:2!important;min-height:60px!important;max-height:100%!important}
+ #trozal3DRightSplitter{grid-column:4!important;grid-row:1/3!important;display:block!important}
+ #trozal3DRight{grid-column:5!important;grid-row:1/3!important;min-height:0!important;max-height:none!important;overflow:auto!important;display:block!important}
+}
+
 `;document.head.appendChild(st);
 const overlay=document.createElement('div');overlay.id='trozalCanvas3DOverlay';overlay.innerHTML=`
 <div id="trozalCanvas3DApp">
