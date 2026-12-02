@@ -67,6 +67,7 @@ const { chromium } = require('playwright');
       const rect=id=>{const e=document.getElementById(id),r=e?.getBoundingClientRect();return r?{top:r.top,bottom:r.bottom,width:r.width,height:r.height}:null;};
       return{header:rect('trozal3DHeader'),viewport:rect('trozal3DViewport'),timeline:rect('trozal3DTimeline'),left:rect('trozal3DLeft'),right:rect('trozal3DRight')};
     });
+    console.log('CANVAS3D_LANDSCAPE_LAYOUT_DIAGNOSTIC',JSON.stringify(landscape));
     assert.ok(landscape.viewport && landscape.viewport.width>=300 && landscape.viewport.height>=160,'Landscape preview must use the center column with a usable height.');
     assert.ok(landscape.viewport.top>=landscape.header.bottom-1 && landscape.viewport.bottom<=landscape.timeline.top+1,'Landscape preview must fit between header and timeline without overlap.');
     await page.setViewportSize({width:1440,height:900});
