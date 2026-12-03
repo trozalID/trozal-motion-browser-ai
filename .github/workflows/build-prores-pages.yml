@@ -288,6 +288,7 @@ jobs:
           cp canvas-3d-engine-phase11-unified-deformation.js site/canvas-3d-engine-phase11-unified-deformation.js
           cp canvas-3d-engine-phase12-renderer-gpu.js site/canvas-3d-engine-phase12-renderer-gpu.js
           cp canvas-3d-engine-phase13-runtime-parity.js site/canvas-3d-engine-phase13-runtime-parity.js
+          cp canvas-3d-engine-phase14-gpu-lifecycle.js site/canvas-3d-engine-phase14-gpu-lifecycle.js
           cp tc3d-stage12-hierarchy-runtime.js site/tc3d-stage12-hierarchy-runtime.js
           cp tc3d-stage13-visual-hierarchy.js site/tc3d-stage13-visual-hierarchy.js
           cp canvas-3d-ai-theme-studio.js site/canvas-3d-ai-theme-studio.js
@@ -762,6 +763,15 @@ jobs:
           node --test tests/engine-phase13-runtime-parity.test.cjs
           grep -q 'canvas-3d-engine-phase13-runtime-parity.js' site/index.html
           test -s site/canvas-3d-engine-phase13-runtime-parity.js
+
+      - name: Validate Engine Phase 14 GPU lifecycle recovery
+        run: |
+          set -euo pipefail
+          node --check canvas-3d-engine-phase14-gpu-lifecycle.js
+          node --check tests/engine-phase14-gpu-lifecycle.test.cjs
+          node --test tests/engine-phase14-gpu-lifecycle.test.cjs
+          grep -q 'canvas-3d-engine-phase14-gpu-lifecycle.js' site/index.html
+          test -s site/canvas-3d-engine-phase14-gpu-lifecycle.js
 
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'
