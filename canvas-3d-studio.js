@@ -151,7 +151,7 @@ st.textContent += `\n/* Mobile preview width contract: full viewport minus main 
  #trozal3DWorkspace{grid-column:1!important;grid-row:2!important;width:100%!important;min-width:0!important}
  #trozal3DLeft{grid-column:1!important;grid-row:3!important;min-width:0!important}
  #trozal3DRight{grid-column:1!important;grid-row:4!important;min-width:0!important}
-}\n`;`;document.head.appendChild(st);
+}\n`;document.head.appendChild(st);
 const overlay=document.createElement('div');overlay.id='trozalCanvas3DOverlay';overlay.innerHTML=`
 <div id="trozalCanvas3DApp">
 <header id="trozal3DHeader"><strong>⬡ TROZAL · CANVAS 3D</strong><span class="sub">WEBGL2 SCENE & MOTION STUDIO · NO 3D CDN REQUIRED</span><span class="spacer"></span><label style="display:flex;align-items:center;gap:6px;margin:0;color:#9fc5d9;font-size:10px">RENDERER <select id="trozal3DRenderer" style="width:118px;padding:6px;background:#081827;color:#e8f5ff;border:1px solid #34546c;border-radius:6px"><option value="auto">Auto (WebGPU → WebGL2 → WebGL1 → CPU)</option><option value="webgpu">WebGPU</option><option value="webgl2">WebGL2</option><option value="webgl1">WebGL1</option><option value="canvas2d">Canvas 2D CPU</option></select></label><button type="button" id="trozal3DSave">Save Project JSON</button><button type="button" id="trozal3DExportPng">Snapshot PNG</button><button type="button" id="trozal3DClose">✕ Tutup</button></header>
