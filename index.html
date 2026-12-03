@@ -6205,7 +6205,7 @@ function dockAbovePreview(){
 }
 const presets={'16:9':[16,9],'9:16':[9,16],'1:1':[1,1],'4:5':[4,5],'3:4':[3,4],'2:3':[2,3],'1:2':[1,2],'3:2':[3,2],'4:3':[4,3],'5:4':[5,4],'5:3':[5,3],'16:10':[16,10],'18.7:9':[18.7,9],'9:19':[9,19],'9:19.5':[9,19.5],'9:20':[9,20],'2:1':[2,1],'21:9':[21,9],'2.35:1':[2.35,1],'2.39:1':[2.39,1],'32:9':[32,9]};
 function ratio(){const resolved=ratioContract?.resolve(select.value,$('trozalGlobalRatioWidth').value,$('trozalGlobalRatioHeight').value);return resolved?[resolved.width,resolved.height]:(presets[select.value]||(select.value==='custom'?[Number($('trozalGlobalRatioWidth').value),Number($('trozalGlobalRatioHeight').value)]:[16,9]));}
-function apply(syncCanvas3D=false){const [w,h]=ratio(),r=w/h,label=select.value==='custom'?w+':'+h:select.value;
+function apply(syncCanvas3D=false){const [w,h]=ratio(),r=w/h,label=select.value==='custom'?w+':'+h:select.value,customValid=select.value!=='custom'||(ratioContract?.validateCustom(Number($('trozalGlobalRatioWidth').value),Number($('trozalGlobalRatioHeight').value))??(w>0&&h>0));
 dockAbovePreview();
 custom.hidden=select.value!=='custom';
 const stage=$('stage');
@@ -6275,7 +6275,7 @@ if(viewport&&syncCanvas3D){
 const visual=$('visualMotionPreview');
 if(visual){const width=visual.clientWidth||visual.getBoundingClientRect().width;visual.style.aspectRatio=w+'/'+h;visual.style.height=Math.max(120,Math.min(420,width/r))+'px';}
 document.querySelectorAll('#t3dMultiPreviewCards .t3d-preview-thumb').forEach(canvas=>{canvas.style.aspectRatio=w+'/'+h;canvas.style.height='auto';canvas.style.maxHeight='280px';});
-const status=$('trozalGlobalRatioStatus');if(status)status.textContent=label+' · '+Math.round(r*1000)/1000+' aspect';
+const status=$('trozalGlobalRatioStatus');if(status)status.textContent=customValid?label+' · '+Math.round(r*1000)/1000+' aspect':'Custom ratio tidak valid · lebar dan tinggi harus > 0';
 try{localStorage.setItem('trozal-global-preview-ratio',select.value);localStorage.setItem('trozal-global-preview-custom',JSON.stringify([Number($('trozalGlobalRatioWidth').value),Number($('trozalGlobalRatioHeight').value)]));}catch(_){}
 }
 // Expose a narrow bridge so Canvas 3D can apply the selected ratio after its overlay becomes visible.
