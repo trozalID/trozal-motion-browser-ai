@@ -924,6 +924,16 @@ body[data-ui-viewport="desktop"] .app>.sidebar.right{grid-area:right!important;d
  body[data-ui-layout="classic"] .app>.main{background:#172331!important}
  body[data-ui-layout="classic"] .app>.sidebar.right{background:#1d2c3c!important}
 }
+
+/* Gemini Cloud controls must shrink inside the narrow Android side dock. */
+@media(max-width:600px){
+ #browserGeminiCloudPanel{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+ #browserGeminiCloudPanel *{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+ #browserGeminiCloudPanel .row{display:flex!important;flex-wrap:wrap!important;width:100%!important;min-width:0!important;gap:5px!important}
+ #browserGeminiCloudPanel .row>div{flex:1 1 100%!important;width:100%!important;min-width:0!important}
+ #browserGeminiCloudPanel .row>button{flex:1 1 100%!important;width:100%!important;min-width:0!important}
+ #browserGeminiCloudPanel input,#browserGeminiCloudPanel select{width:100%!important;min-width:0!important}
+}
 </style>
 </head>
 <body>
