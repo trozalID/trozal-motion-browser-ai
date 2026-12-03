@@ -178,7 +178,10 @@ on:
       - '.github/workflows/engine-phase13-validation.yml'
       - 'canvas-3d-engine-phase15-animation-core.js'
       - 'tests/engine-phase15-animation-core.test.cjs'
-      - '.github/workflows/engine-phase15-animation-core-validation.yml'
+      - '.github/workflows/engine-phase15-animation-core.yml'
+      - 'tc3d-stage14-interchange.js'
+      - 'tests/tc3d-stage14-interchange.test.cjs'
+      - '.github/workflows/tc3d-stage14-interchange.yml'
       - '.github/workflows/build-prores-pages.yml'
   workflow_dispatch:
 
@@ -295,6 +298,7 @@ jobs:
           cp canvas-3d-engine-phase15-animation-core.js site/canvas-3d-engine-phase15-animation-core.js
           cp tc3d-stage12-hierarchy-runtime.js site/tc3d-stage12-hierarchy-runtime.js
           cp tc3d-stage13-visual-hierarchy.js site/tc3d-stage13-visual-hierarchy.js
+          cp tc3d-stage14-interchange.js site/tc3d-stage14-interchange.js
           cp canvas-3d-ai-theme-studio.js site/canvas-3d-ai-theme-studio.js
           cp canvas-3d-terminal.js site/canvas-3d-terminal.js
           cp canvas-3d-multi-terminal.js site/canvas-3d-multi-terminal.js
@@ -759,6 +763,15 @@ jobs:
           node --test tests/tc3d-stage13-visual-hierarchy.test.cjs
           grep -q 'tc3d-stage13-visual-hierarchy.js' site/index.html
           test -s site/tc3d-stage13-visual-hierarchy.js
+
+      - name: Validate TC3D Stage 14 interchange
+        run: |
+          set -euo pipefail
+          node --check tc3d-stage14-interchange.js
+          node --check tests/tc3d-stage14-interchange.test.cjs
+          node --test tests/tc3d-stage14-interchange.test.cjs
+          grep -q 'tc3d-stage14-interchange.js' site/index.html
+          test -s site/tc3d-stage14-interchange.js
 
       - name: Validate Engine Phase 13 GPU/CPU parity
         run: |
