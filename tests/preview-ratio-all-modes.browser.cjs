@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
     try {
       await page.waitForFunction(()=>{
         const value=document.getElementById('stage')?.style.aspectRatio||'';
-        return value.replace(/\\s+/g,'')==='9/16';
+        return value.replace(/\s+/g,'')==='9/16';
       }, undefined, {timeout:8000});
     } catch (error) {
       const snapshot=await page.evaluate(()=>{
