@@ -155,6 +155,15 @@ const st=document.createElement('style');st.id='trozalCanvas3DStyles';st.textCon
  #trozal3DMain::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
  #trozal3DMain > #trozal3DViewport{grid-column:1!important;grid-row:1!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/9!important;box-sizing:border-box!important;justify-self:stretch!important;align-self:start!important;margin:0!important}
 }
+
+/* Short landscape: constrain the app grid itself, not only the preview child. */
+@media(max-height:520px) and (min-width:651px) and (max-width:1000px){
+ #trozalCanvas3DApp{grid-template-rows:42px minmax(0,1fr) 76px!important;height:100dvh!important;min-height:0!important;overflow:hidden!important}
+ #trozal3DMain{grid-template-rows:minmax(0,1fr) minmax(60px,.25fr)!important;min-height:0!important;height:100%!important;overflow:hidden!important;align-content:stretch!important}
+ #trozal3DMain > #trozal3DViewport{height:auto!important;min-height:0!important;max-height:100%!important;aspect-ratio:var(--trozal-preview-ratio,1.7777778)!important}
+ #trozal3DWorkspace{min-height:60px!important;max-height:100%!important}
+}
+
 `;document.head.appendChild(st);
 const overlay=document.createElement('div');overlay.id='trozalCanvas3DOverlay';overlay.innerHTML=`
 <div id="trozalCanvas3DApp">
