@@ -129,8 +129,8 @@ const st=document.createElement('style');st.id='trozalCanvas3DStyles';st.textCon
  /* The mobile main panel is a vertical scroller. Hide its classic scrollbar so its clientWidth does not steal 30px from the full-width preview (390px Android was incorrectly reduced to 348px). */
  #trozal3DMain{scrollbar-width:none!important}
  #trozal3DMain::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
- #trozal3DMain{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:max-content max-content max-content max-content!important;padding:6px!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
- #trozal3DViewport{grid-column:1!important;grid-row:1!important;position:relative!important;inset:auto!important;transform:none!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:var(--trozal-preview-ratio,1.7777778)!important;box-sizing:border-box!important}
+ #trozal3DMain{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:max-content max-content max-content max-content!important;padding:6px!important;min-width:0!important;width:calc(100vw - 12px)!important;max-width:calc(100vw - 12px)!important;box-sizing:border-box!important;overflow-x:hidden!important}
+ #trozal3DViewport{grid-column:1!important;grid-row:1!important;position:relative!important;inset:auto!important;transform:none!important;width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:var(--trozal-preview-ratio,1.7777778)!important;box-sizing:border-box!important;justify-self:center!important;flex:0 0 auto!important}
  #trozal3DWorkspace{grid-column:1!important;grid-row:2!important;width:100%!important;min-width:0!important}
  #trozal3DLeft{grid-column:1!important;grid-row:3!important}
  #trozal3DRight{grid-column:1!important;grid-row:4!important}
