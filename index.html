@@ -6154,13 +6154,16 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
 #stage.trozal-ratio-active{margin-inline:auto!important;max-width:100%!important;min-height:0!important;overflow:hidden}
 @media(max-width:700px){#trozalGlobalRatioDock{left:8px;right:8px;top:56px;bottom:auto;max-width:none;gap:4px}#trozalGlobalRatioDock select{max-width:82px}}
 
-/* CLOUD PANEL MOBILE FIX: prevent its sidebar/flex ancestors from shrinking below viewport width. */
-@media(max-width:560px){
- .app{width:100%;min-width:0;max-width:100%}
- .sidebar{display:block;width:100%;min-width:0;max-width:100%;flex:0 0 auto}
- .sidebar .panel{display:block;width:100%;min-width:0;max-width:100%;flex:0 0 auto}
- #browserGeminiCloudPanel{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;flex:0 0 100%!important;align-self:stretch!important}
- #browserGeminiCloudPanel>*{min-width:0!important;max-width:100%!important}
+/* CLOUD PANEL MOBILE FIX: mobile app stacks full-width sidebars; prevent the right sidebar flex item from shrinking to its intrinsic width. */
+@media(max-width:720px){
+ .app{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;max-width:100%!important}
+ .app>.sidebar,.app>.sidebar.right{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;flex:0 0 auto!important;align-self:stretch!important}
+ .app>.sidebar.right{order:3!important}
+ .app>.sidebar:not(.right){order:2!important}
+ .app>.main{order:1!important;width:100%!important;min-width:0!important;max-width:100%!important;flex:0 0 auto!important}
+ .sidebar .panel{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;flex:0 0 auto!important}
+ #browserGeminiCloudPanel{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;flex:none!important;align-self:stretch!important}
+ #browserGeminiCloudPanel>*{box-sizing:border-box!important;min-width:0!important;max-width:100%!important}
 }
 </style>
 <div id="trozalGlobalRatioDock" role="region" aria-label="Rasio preview global">
