@@ -178,7 +178,7 @@ on:
       - '.github/workflows/engine-phase13-validation.yml'
       - 'canvas-3d-engine-phase15-animation-core.js'
       - 'tests/engine-phase15-animation-core.test.cjs'
-      - '.github/workflows/engine-phase15-animation-core-validation.yml'
+      - '.github/workflows/engine-phase15-animation-core.yml'
       - 'tc3d-stage14-interchange.js'
       - 'tests/tc3d-stage14-interchange.test.cjs'
       - '.github/workflows/tc3d-stage14-interchange.yml'
