@@ -7,6 +7,8 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'trozal-global-aspect-ratio.js'
+      - 'tests/trozal-global-aspect-ratio.test.cjs'
       - 'trozal-image-to-code-video.js'
       - 'js/character-rig.mjs'
       - 'tests/character-rig.test.cjs'
@@ -217,6 +219,7 @@ jobs:
           set -euo pipefail
           mkdir -p site/js site/vendor/ffmpeg site/vendor/prores-core
           cp index.html site/index.html
+          cp trozal-global-aspect-ratio.js site/trozal-global-aspect-ratio.js
           cp trozal-image-to-code-video.js site/trozal-image-to-code-video.js
           cp js-motion-engine.js site/js-motion-engine.js
           cp js/scene-intelligence.js site/js/scene-intelligence.js
@@ -531,6 +534,11 @@ jobs:
           set -euo pipefail
           grep -q -- '--enable-encoder=prores_ks' /tmp/ffmpeg-wasm/Dockerfile
           test -s site/index.html
+          test -s site/trozal-global-aspect-ratio.js
+          node --check site/trozal-global-aspect-ratio.js
+          node --check tests/trozal-global-aspect-ratio.test.cjs
+          node tests/trozal-global-aspect-ratio.test.cjs
+          grep -q 'trozal-global-aspect-ratio.js' site/index.html
           test -s site/logo-studio.js
           test -s site/icon-logo-motion-studio.js
           test -s site/canvas-3d-studio.js
