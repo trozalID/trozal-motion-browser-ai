@@ -881,7 +881,7 @@ body[data-ui-viewport="desktop"] .app>.sidebar.right{grid-area:right!important;d
   const iosDesktop=/Macintosh|Mac OS X/i.test(ua)&&touchPoints>1;
   const uaDataDesktop=!!(navigator.userAgentData&&navigator.userAgentData.mobile===false);
   const expandedViewport=innerWidth>=720&&screenWidth<=600&&innerWidth>screenWidth*1.35;
-  const desktopRequested=iosDesktop||expandedViewport||(uaDataDesktop&&screenWidth<=600);
+  const desktopRequested=iosDesktop||expandedViewport||(uaDataDesktop&&screenWidth<=600&&touchPoints>0);
   document.body&&document.body.setAttribute('data-ui-viewport',desktopRequested?'desktop':'auto');
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',update,{once:true});else update();
@@ -923,6 +923,16 @@ body[data-ui-viewport="desktop"] .app>.sidebar.right{grid-area:right!important;d
  body[data-ui-layout="classic"] .app>.sidebar:not(.right){background:#1d2c3c!important}
  body[data-ui-layout="classic"] .app>.main{background:#172331!important}
  body[data-ui-layout="classic"] .app>.sidebar.right{background:#1d2c3c!important}
+}
+
+/* Gemini Cloud controls must shrink inside the narrow Android side dock. */
+@media(max-width:600px){
+ #browserGeminiCloudPanel{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
+ #browserGeminiCloudPanel *{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+ #browserGeminiCloudPanel .row{display:flex!important;flex-wrap:wrap!important;width:100%!important;min-width:0!important;gap:5px!important}
+ #browserGeminiCloudPanel .row>div{flex:1 1 100%!important;width:100%!important;min-width:0!important}
+ #browserGeminiCloudPanel .row>button{flex:1 1 100%!important;width:100%!important;min-width:0!important}
+ #browserGeminiCloudPanel input,#browserGeminiCloudPanel select{width:100%!important;min-width:0!important}
 }
 </style>
 </head>
@@ -5844,7 +5854,7 @@ body[data-ui-layout="classic"] .ui-layout-btn[aria-pressed="true"]{background:#d
 @media(max-width:1050px){.ui-layout-switcher{order:4}.topright{flex-wrap:wrap}}
 @media(max-width:720px){.ui-layout-switcher{width:100%;justify-content:flex-end}.ui-layout-label{margin-right:auto}.ui-layout-btn{min-height:36px}.topbar{height:auto;min-height:42px}}
 /* BROWSER AI · CLOUD PANELS RESPONSIVE LAYOUT */
-#browserGeminiCloudPanel,#trozalBrowserVisionCloudPanel{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden}
+#browserGeminiCloudPanel,#trozalBrowserVisionCloudPanel{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden}#browserGeminiCloudPanel *{min-width:0!important;max-width:100%!important;box-sizing:border-box;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-all!important}#browserGeminiCloudPanel>.row{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important}#browserGeminiCloudPanel>*{min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important;overflow-x:hidden}
 #browserGeminiCloudPanel .row,#trozalBrowserVisionCloudPanel .row{width:100%;min-width:0;align-items:stretch}
 #browserGeminiCloudPanel .row>*,#trozalBrowserVisionCloudPanel .row>*{min-width:0;max-width:100%}
 #browserGeminiCloudPanel input,#browserGeminiCloudPanel select,#trozalBrowserVisionCloudPanel input[type=file]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
@@ -5852,7 +5862,7 @@ body[data-ui-layout="classic"] .ui-layout-btn[aria-pressed="true"]{background:#d
 #trozalBrowserVisionCloudPanel input[type=file]{font-size:10px;overflow:hidden}
 #trozalGeminiContactSheet{grid-template-columns:repeat(auto-fit,minmax(min(105px,100%),1fr))}
 #trozalGeminiContactSheet img{display:block;width:100%;max-width:100%;height:100px;object-fit:contain;background:#07151a;border:1px solid #315f57;border-radius:6px}
-@media(max-width:560px){#browserGeminiCloudPanel .row,#trozalBrowserVisionCloudPanel .row{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}#browserGeminiCloudPanel .row>*,#trozalBrowserVisionCloudPanel .row>*{width:100%}#trozalGeminiContactSheet{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#browserGeminiCloudPanel .row,#trozalBrowserVisionCloudPanel .row{display:block!important;width:100%!important;min-width:0!important}#browserGeminiCloudPanel .row>*,#trozalBrowserVisionCloudPanel .row>*{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0 0 7px!important}#browserGeminiCloudPanel button,#trozalBrowserVisionCloudPanel button{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important}#browserGeminiCloudPanel a,#trozalBrowserVisionCloudPanel a{display:block!important;max-width:100%!important;overflow-wrap:anywhere!important}#trozalGeminiContactSheet{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;
  return '<!doctype html><html'+cleanHtmlAttrs+'><head><meta charset="utf-8"><meta name="viewport" content="width='+htmlMotionWidth+', initial-scale=1">'+headCss+'<style>'+layoutCss+browserCloudCss+'</style></head><body'+cleanBodyAttrs+'>'+safeRoot.outerHTML+'</body></html>';
 }
@@ -6153,6 +6163,18 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
 #trozalGlobalRatioDock output{pointer-events:none;color:#a8e9ff;font-variant-numeric:tabular-nums}
 #stage.trozal-ratio-active{margin-inline:auto!important;max-width:100%!important;min-height:0!important;overflow:hidden}
 @media(max-width:700px){#trozalGlobalRatioDock{left:8px;right:8px;top:56px;bottom:auto;max-width:none;gap:4px}#trozalGlobalRatioDock select{max-width:82px}}
+
+/* CLOUD PANEL MOBILE FIX: mobile app stacks full-width sidebars; prevent the right sidebar flex item from shrinking to its intrinsic width. */
+@media(max-width:720px){
+ .app{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;max-width:100%!important}
+ .app>.sidebar,.app>.sidebar.right{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;flex:0 0 auto!important;align-self:stretch!important}
+ .app>.sidebar.right{order:3!important}
+ .app>.sidebar:not(.right){order:2!important}
+ .app>.main{order:1!important;width:100%!important;min-width:0!important;max-width:100%!important;flex:0 0 auto!important}
+ .sidebar .panel{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;flex:0 0 auto!important}
+ #browserGeminiCloudPanel{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;flex:none!important;align-self:stretch!important}
+ #browserGeminiCloudPanel>*{box-sizing:border-box!important;min-width:0!important;max-width:100%!important}
+}
 </style>
 <div id="trozalGlobalRatioDock" role="region" aria-label="Rasio preview global">
 <strong>PREVIEW RATIO · ALL MODES</strong>
@@ -6194,16 +6216,39 @@ if(mode5){mode5.style.aspectRatio=w+'/'+h;mode5.style.width='100%';mode5.style.m
 if(frame){frame.style.aspectRatio=w+'/'+h;frame.style.width='100%';frame.style.height='auto';frame.style.display='block';}
 const viewport=$('trozal3DViewport');
 if(viewport){
+  // Keep Canvas 3D's own ratio state in sync with the global ratio selector.
+  // Otherwise its internal resize() continues using the default 16:9 ratio.
+  const internalRatio=$('trozal3DPreviewRatio');
+  const internalWidth=$('trozal3DPreviewWidth');
+  const internalHeight=$('trozal3DPreviewHeight');
+  if(internalWidth&&internalHeight){
+    const [customWidth,customHeight]=select.value==='custom'?[Number($('trozalGlobalRatioWidth').value),Number($('trozalGlobalRatioHeight').value)]:ratio();
+    internalWidth.value=String(Math.max(1,Math.min(8192,customWidth)));
+    internalHeight.value=String(Math.max(1,Math.min(8192,customHeight)));
+    internalWidth.dispatchEvent(new Event('input',{bubbles:true}));
+    internalHeight.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  if(internalRatio&&internalRatio.value!==select.value){
+    internalRatio.value=select.value;
+    internalRatio.dispatchEvent(new Event('change',{bubbles:true}));
+  }
   const main=viewport.parentElement;
-  const tracks=main?getComputedStyle(main).gridTemplateColumns.split(/\s+/):[];
-  const centerTrack=tracks.length>=2?parseFloat(tracks[1]):0;
-  const availableW=Math.max(1,centerTrack||viewport.getBoundingClientRect().width);
+  // Use the laid-out viewport width, then size it to the globally selected ratio.
+  const mainStyle=main?getComputedStyle(main):null;
+  const mainInnerWidth=main?main.clientWidth-(parseFloat(mainStyle?.paddingLeft)||0)-(parseFloat(mainStyle?.paddingRight)||0):viewport.getBoundingClientRect().width;
+  const availableW=Math.max(1,mainInnerWidth);
   const availableH=Math.max(1,main?.clientHeight||viewport.getBoundingClientRect().height);
   let vw=Math.min(availableW,availableH*r),vh=vw/r;
   if(vh>availableH){vh=availableH;vw=vh*r;}
-  viewport.style.width=Math.round(vw)+'px';viewport.style.height=Math.round(vh)+'px';
-  viewport.style.aspectRatio=w+'/'+h;viewport.style.justifySelf='center';viewport.style.alignSelf='center';
-  viewport.style.minHeight='0';viewport.style.minWidth='0';
+  // Inline !important is required because the mobile Canvas 3D stylesheet has
+  // a legacy 16:9 !important rule; normal inline styles cannot override it.
+  viewport.style.setProperty('width',Math.round(vw)+'px','important');
+  viewport.style.setProperty('height',Math.round(vh)+'px','important');
+  viewport.style.setProperty('aspect-ratio',w+'/'+h,'important');
+  viewport.style.setProperty('min-height','0','important');
+  viewport.style.setProperty('max-height','none','important');
+  viewport.style.setProperty('min-width','0','important');
+  viewport.style.justifySelf='center';viewport.style.alignSelf='center';
   for(const id of ['trozal3DCanvas','trozal3DCanvas2D','trozal3DCanvasGL1','trozal3DCanvasGPU']){
     const canvas=$(id);if(canvas){canvas.style.width='100%';canvas.style.height='100%';canvas.style.minHeight='0';}
   }
@@ -6214,6 +6259,8 @@ document.querySelectorAll('#t3dMultiPreviewCards .t3d-preview-thumb').forEach(ca
 const status=$('trozalGlobalRatioStatus');if(status)status.textContent=label+' · '+Math.round(r*1000)/1000+' aspect';
 try{localStorage.setItem('trozal-global-preview-ratio',select.value);localStorage.setItem('trozal-global-preview-custom',JSON.stringify([Number($('trozalGlobalRatioWidth').value),Number($('trozalGlobalRatioHeight').value)]));}catch(_){}
 }
+// Expose a narrow bridge so Canvas 3D can apply the selected ratio after its overlay becomes visible.
+window.__TROZAL_APPLY_GLOBAL_RATIO__=apply;
 select.addEventListener('change',apply);['trozalGlobalRatioWidth','trozalGlobalRatioHeight'].forEach(id=>$(id).addEventListener('input',apply));
 $('trozalGlobalRatioReset').addEventListener('click',()=>{select.value='16:9';$('trozalGlobalRatioWidth').value=1920;$('trozalGlobalRatioHeight').value=1080;apply();});
 try{const saved=localStorage.getItem('trozal-global-preview-ratio');if(saved&&([...Object.keys(presets),'custom'].includes(saved)))select.value=saved;const dims=JSON.parse(localStorage.getItem('trozal-global-preview-custom')||'[1920,1080]');if(Array.isArray(dims)&&dims.length===2){$('trozalGlobalRatioWidth').value=dims[0];$('trozalGlobalRatioHeight').value=dims[1];}}catch(_){}
