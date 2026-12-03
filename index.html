@@ -6201,7 +6201,7 @@ function dockAbovePreview(){
  }
  Object.assign(dock.style,{position:'relative',left:'auto',right:'auto',top:'auto',bottom:'auto',width:'100%',maxWidth:'100%',margin:'0 0 10px',zIndex:'20',alignSelf:'stretch',boxSizing:'border-box'});
 }
-const presets={'16:9':[16,9],'9:16':[9,16],'1:1':[1,1],'4:5':[4,5],'3:4':[3,4],'2:3':[2,3],'3:2':[3,2],'4:3':[4,3],'5:4':[5,4],'21:9':[21,9]};
+const presets={'16:9':[16,9],'9:16':[9,16],'1:1':[1,1],'4:5':[4,5],'3:4':[3,4],'2:3':[2,3],'1:2':[1,2],'3:2':[3,2],'4:3':[4,3],'5:4':[5,4],'5:3':[5,3],'16:10':[16,10],'18.7:9':[18.7,9],'9:19':[9,19],'9:19.5':[9,19.5],'9:20':[9,20],'2:1':[2,1],'21:9':[21,9],'2.35:1':[2.35,1],'2.39:1':[2.39,1],'32:9':[32,9]};
 function ratio(){const pair=presets[select.value]||(select.value==='custom'?[Number($('trozalGlobalRatioWidth').value),Number($('trozalGlobalRatioHeight').value)]:[16,9]);if(!pair.every(v=>Number.isFinite(v)&&v>0))return [16,9];return pair;}
 function apply(syncCanvas3D=false){const [w,h]=ratio(),r=w/h,label=select.value==='custom'?w+':'+h:select.value;
 dockAbovePreview();
