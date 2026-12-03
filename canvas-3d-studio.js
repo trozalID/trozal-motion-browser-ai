@@ -114,7 +114,7 @@ const st=document.createElement('style');st.id='trozalCanvas3DStyles';st.textCon
 #trozal3DPreviewControls label{white-space:normal!important;min-width:0!important}
 #trozal3DPreviewRatio{max-width:132px!important;min-width:0!important}
 @media(min-width:651px) and (max-width:1000px){
- #trozal3DMain{--trozal-left-width:clamp(135px,22vw,220px)!important;--trozal-right-width:clamp(165px,23vw,220px)!important;width:100%!important;max-width:100%!important;}
+ #trozal3DMain{--trozal-left-width:clamp(135px,22vw,220px);--trozal-right-width:clamp(165px,23vw,220px);width:100%!important;max-width:100%!important;}
 }
 @media(min-width:651px){
  #trozal3DMain{display:grid!important;grid-template-columns:minmax(120px,var(--trozal-left-width,250px)) 7px minmax(0,1fr) 7px minmax(145px,var(--trozal-right-width,285px))!important;grid-template-rows:minmax(220px,1fr) minmax(100px,.32fr)!important;column-gap:7px!important;row-gap:6px!important;min-width:0!important;box-sizing:border-box!important}
