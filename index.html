@@ -6203,7 +6203,7 @@ function dockAbovePreview(){
 }
 const presets={'16:9':[16,9],'9:16':[9,16],'1:1':[1,1],'4:5':[4,5],'3:4':[3,4],'2:3':[2,3],'3:2':[3,2],'4:3':[4,3],'5:4':[5,4],'21:9':[21,9]};
 function ratio(){const pair=presets[select.value]||(select.value==='custom'?[Number($('trozalGlobalRatioWidth').value),Number($('trozalGlobalRatioHeight').value)]:[16,9]);if(!pair.every(v=>Number.isFinite(v)&&v>0))return [16,9];return pair;}
-function apply(){const [w,h]=ratio(),r=w/h,label=select.value==='custom'?w+':'+h:select.value;
+function apply(syncCanvas3D=false){const [w,h]=ratio(),r=w/h,label=select.value==='custom'?w+':'+h:select.value;
 dockAbovePreview();
 custom.hidden=select.value!=='custom';
 const stage=$('stage');
@@ -6215,9 +6215,9 @@ const mode5=$('itcvPreviewStage'),frame=$('itcvPreview');
 if(mode5){mode5.style.aspectRatio=w+'/'+h;mode5.style.width='100%';mode5.style.minHeight='0';}
 if(frame){frame.style.aspectRatio=w+'/'+h;frame.style.width='100%';frame.style.height='auto';frame.style.display='block';}
 const viewport=$('trozal3DViewport');
-if(viewport){
-  // Keep Canvas 3D's own ratio state in sync with the global ratio selector.
-  // Otherwise its internal resize() continues using the default 16:9 ratio.
+if(viewport&&syncCanvas3D){
+  // Synchronize Canvas 3D only after an explicit global-ratio change or initial restore.
+  // Synchronize the local controls first so the Canvas 3D resize handler uses the same ratio.
   const internalRatio=$('trozal3DPreviewRatio');
   const internalWidth=$('trozal3DPreviewWidth');
   const internalHeight=$('trozal3DPreviewHeight');
@@ -6260,16 +6260,15 @@ const status=$('trozalGlobalRatioStatus');if(status)status.textContent=label+' Â
 try{localStorage.setItem('trozal-global-preview-ratio',select.value);localStorage.setItem('trozal-global-preview-custom',JSON.stringify([Number($('trozalGlobalRatioWidth').value),Number($('trozalGlobalRatioHeight').value)]));}catch(_){}
 }
 // Expose a narrow bridge so Canvas 3D can apply the selected ratio after its overlay becomes visible.
-window.__TROZAL_APPLY_GLOBAL_RATIO__=apply;
-select.addEventListener('change',apply);['trozalGlobalRatioWidth','trozalGlobalRatioHeight'].forEach(id=>$(id).addEventListener('input',apply));
-$('trozalGlobalRatioReset').addEventListener('click',()=>{select.value='16:9';$('trozalGlobalRatioWidth').value=1920;$('trozalGlobalRatioHeight').value=1080;apply();});
+window.__TROZAL_APPLY_GLOBAL_RATIO__=()=>apply(true);
+select.addEventListener('change',()=>apply(true));['trozalGlobalRatioWidth','trozalGlobalRatioHeight'].forEach(id=>$(id).addEventListener('input',()=>apply(true)));
+$('trozalGlobalRatioReset').addEventListener('click',()=>{select.value='16:9';$('trozalGlobalRatioWidth').value=1920;$('trozalGlobalRatioHeight').value=1080;apply(true);});
 try{const saved=localStorage.getItem('trozal-global-preview-ratio');if(saved&&([...Object.keys(presets),'custom'].includes(saved)))select.value=saved;const dims=JSON.parse(localStorage.getItem('trozal-global-preview-custom')||'[1920,1080]');if(Array.isArray(dims)&&dims.length===2){$('trozalGlobalRatioWidth').value=dims[0];$('trozalGlobalRatioHeight').value=dims[1];}}catch(_){}
-window.addEventListener('resize',apply,{passive:true});
-document.addEventListener('click',()=>requestAnimationFrame(()=>apply()),{capture:true});
-let ratioApplyQueued=false;const observer=new MutationObserver(()=>{if(ratioApplyQueued)return;ratioApplyQueued=true;requestAnimationFrame(()=>{ratioApplyQueued=false;apply();});});
+window.addEventListener('resize',()=>apply(false),{passive:true});
+let ratioApplyQueued=false;const observer=new MutationObserver(()=>{if(ratioApplyQueued)return;ratioApplyQueued=true;requestAnimationFrame(()=>{ratioApplyQueued=false;apply(false);});});
 observer.observe(document.body,{childList:true,subtree:true});
 dockAbovePreview();
-apply();
+apply(true);
 })();
 </script>
 
