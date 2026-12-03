@@ -133,6 +133,12 @@ const st=document.createElement('style');st.id='trozalCanvas3DStyles';st.textCon
  #trozal3DRight{grid-column:1!important;grid-row:4!important}
  #trozal3DLeftSplitter,#trozal3DRightSplitter{display:none!important}
 }
+/* Final short-landscape contract: fit preview inside center track between header and timeline. */
+@media(max-height:520px) and (min-width:651px) and (max-width:1000px){
+ #trozal3DMain{grid-template-rows:minmax(0,1fr) minmax(60px,.25fr)!important;min-height:0!important;overflow:hidden!important;align-content:stretch!important}
+ #trozal3DViewport{grid-column:3!important;grid-row:1!important;position:relative!important;inset:0 auto auto 0!important;top:0!important;left:0!important;transform:none!important;width:min(100%,calc((100% - 6px) * var(--trozal-preview-ratio,1.7777778)))!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:calc(100% - 6px)!important;aspect-ratio:var(--trozal-preview-ratio,1.7777778)!important;justify-self:center!important;align-self:start!important;margin:0!important}
+}
+
 
 
 `;document.head.appendChild(st);
