@@ -101,6 +101,9 @@ const st=document.createElement('style');st.id='trozalCanvas3DStyles';st.textCon
  #trozal3DLeft{grid-column:1!important;grid-row:1/3!important;min-height:0!important}
  #trozal3DLeftSplitter{grid-column:2!important;grid-row:1/3!important;display:block!important}
  #trozal3DViewport{grid-column:3!important;grid-row:1!important;position:relative!important;top:auto!important;left:auto!important;transform:none!important;width:100%!important;height:100%!important;min-width:0!important;min-height:160px!important;max-height:100%!important;aspect-ratio:auto!important;align-self:stretch!important;justify-self:stretch!important;margin:0!important}
+ /* The measured grid item starts 33px above the header edge in Chromium; offset within the center track and reduce height to preserve timeline clearance. */
+ #trozal3DViewport{top:33px!important;height:calc(100% - 39px)!important;min-height:160px!important;max-height:calc(100% - 39px)!important}
+
  #trozal3DWorkspace{grid-column:3!important;grid-row:2!important;min-height:60px!important;max-height:100%!important}
  #trozal3DRightSplitter{grid-column:4!important;grid-row:1/3!important;display:block!important}
  #trozal3DRight{grid-column:5!important;grid-row:1/3!important;min-height:0!important;max-height:none!important;overflow:auto!important;display:block!important}
