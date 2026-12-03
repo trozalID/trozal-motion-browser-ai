@@ -151,7 +151,7 @@ const st=document.createElement('style');st.id='trozalCanvas3DStyles';st.textCon
 
 /* Mobile portrait preview width: hide the classic scrollbar without changing the 16:9 surface. */
 @media(max-width:650px){
- #trozal3DMain{grid-template-columns:minmax(0,1fr)!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important}
+ #trozal3DMain{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:max-content max-content max-content max-content!important;width:100vw!important;max-width:100vw!important;min-width:0!important;padding:6px!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none!important}
  #trozal3DMain::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
  #trozal3DMain > #trozal3DViewport{grid-column:1!important;grid-row:1!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:16/9!important;box-sizing:border-box!important;justify-self:stretch!important;align-self:start!important;margin:0!important}
 }
