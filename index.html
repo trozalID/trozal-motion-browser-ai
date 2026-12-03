@@ -6232,23 +6232,34 @@ if(viewport&&syncCanvas3D){
     internalRatio.value=select.value;
     internalRatio.dispatchEvent(new Event('change',{bubbles:true}));
   }
-  const main=viewport.parentElement;
-  // Use the laid-out viewport width, then size it to the globally selected ratio.
-  const mainStyle=main?getComputedStyle(main):null;
-  const mainInnerWidth=main?main.clientWidth-(parseFloat(mainStyle?.paddingLeft)||0)-(parseFloat(mainStyle?.paddingRight)||0):viewport.getBoundingClientRect().width;
-  const availableW=Math.max(1,mainInnerWidth);
-  const availableH=Math.max(1,main?.clientHeight||viewport.getBoundingClientRect().height);
-  let vw=Math.min(availableW,availableH*r),vh=vw/r;
-  if(vh>availableH){vh=availableH;vw=vh*r;}
-  // Inline !important is required because the mobile Canvas 3D stylesheet has
-  // a legacy 16:9 !important rule; normal inline styles cannot override it.
-  viewport.style.setProperty('width',Math.round(vw)+'px','important');
-  viewport.style.setProperty('height',Math.round(vh)+'px','important');
-  viewport.style.setProperty('aspect-ratio',w+'/'+h,'important');
-  viewport.style.setProperty('min-height','0','important');
-  viewport.style.setProperty('max-height','none','important');
-  viewport.style.setProperty('min-width','0','important');
-  viewport.style.justifySelf='center';viewport.style.alignSelf='center';
+  if(window.innerWidth<=650){
+    // Mobile Canvas 3D owns its viewport sizing. Do not clamp it to a grid
+    // track measured during the overlay's opening transition.
+    viewport.style.setProperty('width','calc(100vw - 12px)','important');
+    viewport.style.setProperty('height','auto','important');
+    viewport.style.setProperty('max-width','calc(100vw - 12px)','important');
+    viewport.style.setProperty('min-width','0','important');
+    viewport.style.setProperty('min-height','0','important');
+    viewport.style.setProperty('max-height','none','important');
+    viewport.style.setProperty('aspect-ratio',w+'/'+h,'important');
+    viewport.style.justifySelf='stretch';viewport.style.alignSelf='start';
+  }else{
+    const main=viewport.parentElement;
+    // Desktop/tablet preview is constrained by the actual center grid track.
+    const mainStyle=main?getComputedStyle(main):null;
+    const mainInnerWidth=main?main.clientWidth-(parseFloat(mainStyle?.paddingLeft)||0)-(parseFloat(mainStyle?.paddingRight)||0):viewport.getBoundingClientRect().width;
+    const availableW=Math.max(1,mainInnerWidth);
+    const availableH=Math.max(1,main?.clientHeight||viewport.getBoundingClientRect().height);
+    let vw=Math.min(availableW,availableH*r),vh=vw/r;
+    if(vh>availableH){vh=availableH;vw=vh*r;}
+    viewport.style.setProperty('width',Math.round(vw)+'px','important');
+    viewport.style.setProperty('height',Math.round(vh)+'px','important');
+    viewport.style.setProperty('aspect-ratio',w+'/'+h,'important');
+    viewport.style.setProperty('min-height','0','important');
+    viewport.style.setProperty('max-height','none','important');
+    viewport.style.setProperty('min-width','0','important');
+    viewport.style.justifySelf='center';viewport.style.alignSelf='center';
+  }
   for(const id of ['trozal3DCanvas','trozal3DCanvas2D','trozal3DCanvasGL1','trozal3DCanvasGPU']){
     const canvas=$(id);if(canvas){canvas.style.width='100%';canvas.style.height='100%';canvas.style.minHeight='0';}
   }
@@ -6278,7 +6289,7 @@ apply(true);
 })();
 </script>
 
-<script src="./canvas-3d-studio.js?v=20261129-organic1" defer></script>
+<script src="./canvas-3d-studio.js?v=20261203-landscape-fix3" defer></script>
 <script src="./canvas-3d-tc3d-panel.js?v=20261202-panel1" defer></script>
 <script src="./tc3d-stage8h-package-ui.js?v=20261202-8h1" defer></script>
 <script src="./tc3d-stage9-editor.js?v=20261202-stage9b" defer></script>
