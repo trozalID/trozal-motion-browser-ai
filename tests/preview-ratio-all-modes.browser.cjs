@@ -53,10 +53,31 @@ const { chromium } = require('playwright');
     await page.waitForSelector('#trozalCanvas3DOpen',{timeout:15000});
     await page.locator('#trozalCanvas3DOpen').click();
     await page.waitForSelector('#trozal3DViewport',{timeout:10000});
-    await page.waitForFunction(()=>{
-      const v=document.getElementById('trozal3DViewport');if(!v)return false;
-      const r=v.getBoundingClientRect();return r.width>0&&r.height>0&&Math.abs(r.width/r.height-9/16)<0.03;
-    });
+    try {
+      await page.waitForFunction(()=>{
+        const v=document.getElementById('trozal3DViewport');if(!v)return false;
+        const r=v.getBoundingClientRect();return r.width>0&&r.height>0&&Math.abs(r.width/r.height-9/16)<0.03;
+      }, undefined, {timeout:8000});
+    } catch (error) {
+      const snapshot=await page.evaluate(()=>{
+        const v=document.getElementById('trozal3DViewport');
+        const r=v?.getBoundingClientRect();
+        const s=v?getComputedStyle(v):null;
+        const stage=document.getElementById('stage');
+        return {
+          selectedRatio:document.getElementById('trozalGlobalPreviewRatio')?.value||null,
+          globalStageAspect:stage?.style.aspectRatio||null,
+          viewportExists:Boolean(v),
+          viewportRect:r?{x:r.x,y:r.y,width:r.width,height:r.height,ratio:r.width/r.height}:null,
+          viewportInlineStyle:v?.getAttribute('style')||null,
+          viewportAspectRatio:s?.aspectRatio||null,
+          viewportParent:v?.parentElement?.className||null,
+          viewportParentRect:v?.parentElement?(()=>{const p=v.parentElement.getBoundingClientRect();return {width:p.width,height:p.height}})():null,
+          canvas3DVisible:Boolean(v&&r&&r.width>0&&r.height>0)
+        };
+      });
+      throw new Error(error.message+' | canvas3DRatioDiagnostic='+JSON.stringify(snapshot)+' | pageErrors='+JSON.stringify(errors));
+    }
     const portrait=await page.locator('#trozal3DViewport').evaluate(el=>{const r=el.getBoundingClientRect();return r.width/r.height;});
     assert.ok(Math.abs(portrait-9/16)<0.03,'Canvas 3D viewport must honor the selected portrait aspect ratio.');
     await ratio.selectOption('21:9');
