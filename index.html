@@ -6215,8 +6215,8 @@ const mode5=$('itcvPreviewStage'),frame=$('itcvPreview');
 if(mode5){mode5.style.aspectRatio=w+'/'+h;mode5.style.width='100%';mode5.style.minHeight='0';}
 if(frame){frame.style.aspectRatio=w+'/'+h;frame.style.width='100%';frame.style.height='auto';frame.style.display='block';}
 const viewport=$('trozal3DViewport');
-if(viewport){
-  // Keep Canvas 3D's own ratio state in sync with the global ratio selector.
+if(viewport && $('trozalCanvas3DOverlay')?.style.display!=='block'){
+  // Keep the global ratio in sync only while Canvas 3D is closed; its visible local control is authoritative while open.
   // Otherwise its internal resize() continues using the default 16:9 ratio.
   const internalRatio=$('trozal3DPreviewRatio');
   const internalWidth=$('trozal3DPreviewWidth');
