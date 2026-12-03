@@ -6154,6 +6154,7 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
 <script src="./js-motion-engine.js?v=20261125-1" defer></script>
 <script src="./trozal-image-to-code-video.js?v=20261123-2&rig=20261123-2" defer></script>
 
+<script src="./trozal-global-aspect-ratio.js?v=20261203-contract1"></script>
 <!-- TROZAL GLOBAL PREVIEW RATIO CONTROLLER · available in every workspace mode -->
 <style id="trozalGlobalRatioStyle">
 #trozalGlobalRatioDock{position:fixed;z-index:2147483000;pointer-events:none;left:14px;right:auto;top:14px;bottom:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:min(96vw,560px);padding:8px 10px;border:1px solid #4b8297;border-radius:10px;background:rgba(10,25,36,.96);box-shadow:0 8px 28px #0008;color:#e8f7ff;font:11px/1.35 Inter,Segoe UI,Arial,sans-serif}
@@ -6189,6 +6190,7 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),dock=$('trozalGlobalRatioDock'),select=$('trozalGlobalPreviewRatio'),custom=$('trozalGlobalCustomRatio');
+const ratioContract=window.TROZAL_GLOBAL_RATIO_CONTRACT;
 if(!dock||!select||window.__TROZAL_GLOBAL_RATIO__)return;window.__TROZAL_GLOBAL_RATIO__=true;
 function dockAbovePreview(){
  const main=document.querySelector('.app > main.main')||document.querySelector('.app .main');
@@ -6202,7 +6204,7 @@ function dockAbovePreview(){
  Object.assign(dock.style,{position:'relative',left:'auto',right:'auto',top:'auto',bottom:'auto',width:'100%',maxWidth:'100%',margin:'0 0 10px',zIndex:'20',alignSelf:'stretch',boxSizing:'border-box'});
 }
 const presets={'16:9':[16,9],'9:16':[9,16],'1:1':[1,1],'4:5':[4,5],'3:4':[3,4],'2:3':[2,3],'1:2':[1,2],'3:2':[3,2],'4:3':[4,3],'5:4':[5,4],'5:3':[5,3],'16:10':[16,10],'18.7:9':[18.7,9],'9:19':[9,19],'9:19.5':[9,19.5],'9:20':[9,20],'2:1':[2,1],'21:9':[21,9],'2.35:1':[2.35,1],'2.39:1':[2.39,1],'32:9':[32,9]};
-function ratio(){const pair=presets[select.value]||(select.value==='custom'?[Number($('trozalGlobalRatioWidth').value),Number($('trozalGlobalRatioHeight').value)]:[16,9]);if(!pair.every(v=>Number.isFinite(v)&&v>0))return [16,9];return pair;}
+function ratio(){const resolved=ratioContract?.resolve(select.value,$('trozalGlobalRatioWidth').value,$('trozalGlobalRatioHeight').value);return resolved?[resolved.width,resolved.height]:(presets[select.value]||(select.value==='custom'?[Number($('trozalGlobalRatioWidth').value),Number($('trozalGlobalRatioHeight').value)]:[16,9]));}
 function apply(syncCanvas3D=false){const [w,h]=ratio(),r=w/h,label=select.value==='custom'?w+':'+h:select.value;
 dockAbovePreview();
 custom.hidden=select.value!=='custom';
