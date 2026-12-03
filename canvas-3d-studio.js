@@ -109,6 +109,29 @@ const st=document.createElement('style');st.id='trozalCanvas3DStyles';st.textCon
  #trozal3DRight{grid-column:5!important;grid-row:1/3!important;min-height:0!important;max-height:none!important;overflow:auto!important;display:block!important}
 }
 
+/* FINAL CANVAS 3D LAYOUT CONTRACT: one grid item per track; no legacy viewport sizing may escape its center column. */
+#trozal3DPreviewControls{left:10px!important;right:auto!important;top:10px!important;max-width:calc(100% - 20px)!important;flex-wrap:wrap!important;justify-content:flex-start!important;box-sizing:border-box!important}
+#trozal3DPreviewControls label{white-space:normal!important;min-width:0!important}
+#trozal3DPreviewRatio{max-width:132px!important;min-width:0!important}
+@media(min-width:651px){
+ #trozal3DMain{display:grid!important;grid-template-columns:minmax(120px,var(--trozal-left-width,250px)) 7px minmax(0,1fr) 7px minmax(145px,var(--trozal-right-width,285px))!important;grid-template-rows:minmax(220px,1fr) minmax(100px,.32fr)!important;column-gap:7px!important;row-gap:6px!important;min-width:0!important;box-sizing:border-box!important}
+ #trozal3DLeft{grid-column:1!important;grid-row:1/3!important;min-width:0!important;max-width:100%!important}
+ #trozal3DLeftSplitter{grid-column:2!important;grid-row:1/3!important;display:block!important;pointer-events:auto!important;touch-action:none!important}
+ #trozal3DViewport{grid-column:3!important;grid-row:1!important;position:relative!important;inset:auto!important;transform:none!important;box-sizing:border-box!important;width:min(100%,calc(76vh * var(--trozal-preview-ratio,1.7777778)))!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:76vh!important;aspect-ratio:var(--trozal-preview-ratio,1.7777778)!important;justify-self:center!important;align-self:center!important;margin:0!important}
+ #trozal3DWorkspace{grid-column:3!important;grid-row:2!important;min-width:0!important;width:100%!important}
+ #trozal3DRightSplitter{grid-column:4!important;grid-row:1/3!important;display:block!important;pointer-events:auto!important;touch-action:none!important}
+ #trozal3DRight{grid-column:5!important;grid-row:1/3!important;min-width:0!important;max-width:100%!important;display:block!important}
+}
+@media(max-width:650px){
+ #trozal3DMain{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:max-content max-content max-content max-content!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+ #trozal3DViewport{grid-column:1!important;grid-row:1!important;position:relative!important;inset:auto!important;transform:none!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:var(--trozal-preview-ratio,1.7777778)!important;box-sizing:border-box!important}
+ #trozal3DWorkspace{grid-column:1!important;grid-row:2!important;width:100%!important;min-width:0!important}
+ #trozal3DLeft{grid-column:1!important;grid-row:3!important}
+ #trozal3DRight{grid-column:1!important;grid-row:4!important}
+ #trozal3DLeftSplitter,#trozal3DRightSplitter{display:none!important}
+}
+
+
 `;document.head.appendChild(st);
 const overlay=document.createElement('div');overlay.id='trozalCanvas3DOverlay';overlay.innerHTML=`
 <div id="trozalCanvas3DApp">
@@ -609,7 +632,7 @@ function openStudio(){if(!$('trozalCanvas3DOverlay'))mount();$('trozalCanvas3DOv
 function closeStudio(){pause();if($('trozalCanvas3DOverlay'))$('trozalCanvas3DOverlay').style.display='none';}
 function previewAspectRatio(){const ratio=$('trozal3DPreviewRatio')?.value||state.previewRatio||'16:9';if(ratio==='custom'){const w=clamp($('trozal3DPreviewWidth')?.value||state.previewCustomWidth,1,8192),h=clamp($('trozal3DPreviewHeight')?.value||state.previewCustomHeight,1,8192);return w/h;}const parts=String(ratio).split(':').map(Number);return parts.length===2&&parts.every(v=>Number.isFinite(v)&&v>0)?parts[0]/parts[1]:16/9;}
 function updatePreviewRatioControls(){const custom=$('trozal3DPreviewCustom');if(custom)custom.style.display=($('trozal3DPreviewRatio')?.value==='custom')?'flex':'none';const name=$('trozal3DPreviewRatioName');if(name)name.textContent=($('trozal3DPreviewRatio')?.value==='custom')?$('trozal3DPreviewWidth').value+':'+$('trozal3DPreviewHeight').value:($('trozal3DPreviewRatio')?.value||'16:9');}
-function resize(){const viewport=$('trozal3DViewport');if(!viewport)return;const r=viewport.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1),ratio=previewAspectRatio();let cssW=Math.max(1,r.width),cssH=cssW/ratio;if(cssH>r.height){cssH=Math.max(1,r.height);cssW=cssH*ratio;}const w=Math.max(1,Math.round(cssW*d)),h=Math.max(1,Math.round(cssH*d));let changed=false;['trozal3DCanvas','trozal3DCanvas2D','trozal3DCanvasGL1','trozal3DCanvasGPU'].forEach(id=>{const c=$(id);if(!c)return;c.style.width=cssW+'px';c.style.height=cssH+'px';if(c.width!==w){c.width=w;changed=true;}if(c.height!==h){c.height=h;changed=true;}});if(state.gpu&&changed)gpuDepthResize();if(changed)draw(state.time,true);}
+function resize(){const viewport=$('trozal3DViewport');if(!viewport)return;const ratio=previewAspectRatio();viewport.style.setProperty('--trozal-preview-ratio',String(ratio));const r=viewport.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);let cssW=Math.max(1,r.width),cssH=cssW/ratio;if(cssH>r.height){cssH=Math.max(1,r.height);cssW=cssH*ratio;}const w=Math.max(1,Math.round(cssW*d)),h=Math.max(1,Math.round(cssH*d));let changed=false;['trozal3DCanvas','trozal3DCanvas2D','trozal3DCanvasGL1','trozal3DCanvasGPU'].forEach(id=>{const c=$(id);if(!c)return;c.style.width=cssW+'px';c.style.height=cssH+'px';if(c.width!==w){c.width=w;changed=true;}if(c.height!==h){c.height=h;changed=true;}});if(state.gpu&&changed)gpuDepthResize();if(changed)draw(state.time,true);}
 window.addEventListener('resize',resize,{passive:true});window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('trozalCanvas3DOverlay')?.style.display==='block')closeStudio();});
 installButton();Object.defineProperty(window,'TROZAL_CANVAS_3D',{value:{open:openStudio,close:closeStudio,getProject:project,applyProject:applySceneProject,applyProjectAsync:applySceneProjectAsync,importSkinnedGLTF,evaluateObjectTransform(id,time){const o=state.objects.find(item=>item.id===String(id));return o?model(o,clamp(time,0,state.duration)):null;},setRenderer, get status(){return {renderer:state.renderer,webgl:!!state.gl,webgl1:!!state.gl1,webgpu:!!state.gpu,gpuError:state.gpuError||null,canvas2d:!!state.ctx2d,objects:state.objects.length};},get capabilities(){return {webgl2:!!state.gl,webgl1:!!state.gl1,webgpu:!!state.gpu,canvas2d:!!state.ctx2d};}},configurable:false});
 })();
