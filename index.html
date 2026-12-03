@@ -6180,7 +6180,7 @@ $('generateMotionSvgBtn').addEventListener('click',generateMotionSvgLocally);
 <strong>PREVIEW RATIO · ALL MODES</strong>
 <label for="trozalGlobalPreviewRatio" style="margin:0">Rasio</label>
 <select id="trozalGlobalPreviewRatio">
-<option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Portrait</option><option value="1:1">1:1 Square</option><option value="4:5">4:5 Social</option><option value="3:4">3:4 Portrait</option><option value="2:3">2:3 Poster</option><option value="3:2">3:2 Photo</option><option value="4:3">4:3 Standard</option><option value="5:4">5:4 Classic</option><option value="21:9">21:9 Ultra-wide</option><option value="custom">Custom</option>
+<option value="16:9">16:9 Landscape</option><option value="9:16">9:16 Portrait</option><option value="1:1">1:1 Square</option><option value="4:5">4:5 Social</option><option value="3:4">3:4 Portrait</option><option value="2:3">2:3 Poster</option><option value="1:2">1:2 Tall</option><option value="3:2">3:2 Photo</option><option value="4:3">4:3 Standard</option><option value="5:4">5:4 Classic</option><option value="5:3">5:3 Photo</option><option value="16:10">16:10 Desktop</option><option value="18.7:9">18.7:9 Phone</option><option value="9:19">9:19 Phone</option><option value="9:19.5">9:19.5 Phone</option><option value="9:20">9:20 Phone</option><option value="2:1">2:1 Wide</option><option value="21:9">21:9 Ultra-wide</option><option value="2.35:1">2.35:1 Cinema</option><option value="2.39:1">2.39:1 Cinema</option><option value="32:9">32:9 Super-ultrawide</option><option value="custom">Custom</option>
 </select>
 <span id="trozalGlobalCustomRatio" hidden><input id="trozalGlobalRatioWidth" type="number" min="1" max="16384" value="1920" aria-label="Lebar rasio custom"><span>:</span><input id="trozalGlobalRatioHeight" type="number" min="1" max="16384" value="1080" aria-label="Tinggi rasio custom"></span>
 <output id="trozalGlobalRatioStatus" aria-live="polite">16:9 · Landscape</output>
@@ -6201,7 +6201,7 @@ function dockAbovePreview(){
  }
  Object.assign(dock.style,{position:'relative',left:'auto',right:'auto',top:'auto',bottom:'auto',width:'100%',maxWidth:'100%',margin:'0 0 10px',zIndex:'20',alignSelf:'stretch',boxSizing:'border-box'});
 }
-const presets={'16:9':[16,9],'9:16':[9,16],'1:1':[1,1],'4:5':[4,5],'3:4':[3,4],'2:3':[2,3],'3:2':[3,2],'4:3':[4,3],'5:4':[5,4],'21:9':[21,9]};
+const presets={'16:9':[16,9],'9:16':[9,16],'1:1':[1,1],'4:5':[4,5],'3:4':[3,4],'2:3':[2,3],'1:2':[1,2],'3:2':[3,2],'4:3':[4,3],'5:4':[5,4],'5:3':[5,3],'16:10':[16,10],'18.7:9':[18.7,9],'9:19':[9,19],'9:19.5':[9,19.5],'9:20':[9,20],'2:1':[2,1],'21:9':[21,9],'2.35:1':[2.35,1],'2.39:1':[2.39,1],'32:9':[32,9]};
 function ratio(){const pair=presets[select.value]||(select.value==='custom'?[Number($('trozalGlobalRatioWidth').value),Number($('trozalGlobalRatioHeight').value)]:[16,9]);if(!pair.every(v=>Number.isFinite(v)&&v>0))return [16,9];return pair;}
 function apply(syncCanvas3D=false){const [w,h]=ratio(),r=w/h,label=select.value==='custom'?w+':'+h:select.value;
 dockAbovePreview();
@@ -6252,6 +6252,12 @@ if(viewport&&syncCanvas3D){
   for(const id of ['trozal3DCanvas','trozal3DCanvas2D','trozal3DCanvasGL1','trozal3DCanvasGPU']){
     const canvas=$(id);if(canvas){canvas.style.width='100%';canvas.style.height='100%';canvas.style.minHeight='0';}
   }
+
+  // Re-run Canvas 3D sizing after the global-ratio DOM/layout update settles.
+  // The viewport may be mounted or reflowed after the synchronous ratio change.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if($('trozal3DViewport'))window.dispatchEvent(new Event('resize'));
+  }));
 }
 const visual=$('visualMotionPreview');
 if(visual){const width=visual.clientWidth||visual.getBoundingClientRect().width;visual.style.aspectRatio=w+'/'+h;visual.style.height=Math.max(120,Math.min(420,width/r))+'px';}
@@ -6329,6 +6335,7 @@ apply(true);
 <script src="./tc3d-stage12-hierarchy-runtime.js?v=20261202-stage12a" defer></script>
 <script src="./canvas-3d-engine-phase13-runtime-parity.js?v=20261202-phase13a" defer></script>
 <script src="./canvas-3d-engine-phase14-gpu-lifecycle.js?v=20261203-phase14a" defer></script>
+<script src="./canvas-3d-engine-phase15-animation-core.js?v=20261203-phase15a" defer></script>
 <script src="./tc3d-stage13-visual-hierarchy.js?v=20261202-stage13a" defer></script>
 </body>
 </html>
