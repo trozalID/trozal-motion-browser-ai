@@ -35,6 +35,24 @@ const { chromium } = require('playwright');
     assert.match(await page.locator('#trozal3DWorkspaceContent').innerText(),/Animation Timeline/,'Animation workspace tab must show its workspace panel.');
     await page.locator('[data-workspace-tab="assets"]').click();
     assert.ok(await page.locator('#trozal3DWorkspaceContent [data-add-primitive="cube"]').count(),'Asset Browser must expose functional primitive-add controls.');
+    await page.setViewportSize({width:844,height:700});
+    await page.waitForTimeout(100);
+    const tabletLayout=await page.evaluate(()=>{
+      const box=id=>{const e=document.getElementById(id),r=e?.getBoundingClientRect();return r?{x:r.x,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,display:getComputedStyle(e).display}:null;};
+      return{main:box('trozal3DMain'),left:box('trozal3DLeft'),leftSplitter:box('trozal3DLeftSplitter'),viewport:box('trozal3DViewport'),workspace:box('trozal3DWorkspace'),rightSplitter:box('trozal3DRightSplitter'),right:box('trozal3DRight')};
+    });
+    console.log('CANVAS3D_TABLET_LAYOUT_DIAGNOSTIC',JSON.stringify(tabletLayout));
+    assert.ok(tabletLayout.left?.width>=120 && tabletLayout.leftSplitter?.display!=='none','Tablet must retain a visible, resizable scene outliner column.');
+    assert.ok(tabletLayout.viewport?.width>=180 && tabletLayout.workspace?.width>=180,'Tablet must retain a usable center preview and workspace column.');
+    assert.ok(tabletLayout.right?.width>=145 && tabletLayout.rightSplitter?.display!=='none','Tablet must retain a visible, resizable object inspector column.');
+    assert.ok(tabletLayout.left.right<=tabletLayout.viewport.x+1 && tabletLayout.viewport.right<=tabletLayout.right.x+1,'Tablet panels must remain in three non-overlapping columns.');
+    await page.setViewportSize({width:651,height:700});
+    await page.waitForTimeout(100);
+    const narrowTablet=await page.evaluate(()=>({width:document.getElementById('trozal3DMain').scrollWidth,clientWidth:document.getElementById('trozal3DMain').clientWidth,left:getComputedStyle(document.getElementById('trozal3DLeft')).display,right:getComputedStyle(document.getElementById('trozal3DRight')).display}));
+    console.log('CANVAS3D_NARROW_TABLET_DIAGNOSTIC',JSON.stringify(narrowTablet));
+    assert.equal(narrowTablet.left,'block','Narrow tablet must not hide the scene outliner.');
+    assert.equal(narrowTablet.right,'block','Narrow tablet must not hide the object inspector.');
+    assert.ok(narrowTablet.width<=narrowTablet.clientWidth+2,'Narrow tablet must not create horizontal overflow.');
     await page.setViewportSize({width:360,height:800});
     await page.waitForTimeout(150);
     const portraitLayout=await page.evaluate(()=>{
