@@ -15,10 +15,30 @@ const { chromium } = require('playwright');
     await ratio.selectOption('9:16');
     // CSSOM canonicalizes aspect-ratio serialization with optional spaces.
     // Compare normalized values rather than relying on browser-specific formatting.
-    await page.waitForFunction(()=>{
-      const value=document.getElementById('stage')?.style.aspectRatio||'';
-      return value.replace(/\s+/g,'')==='9/16';
-    });
+    try {
+      await page.waitForFunction(()=>{
+        const value=document.getElementById('stage')?.style.aspectRatio||'';
+        return value.replace(/\\s+/g,'')==='9/16';
+      }, undefined, {timeout:8000});
+    } catch (error) {
+      const snapshot=await page.evaluate(()=>{
+        const stage=document.getElementById('stage');
+        const select=document.getElementById('trozalGlobalPreviewRatio');
+        const dock=document.getElementById('trozalGlobalRatioDock');
+        return {
+          selectedRatio:select?.value||null,
+          controllerInitialized:Boolean(window.__TROZAL_GLOBAL_RATIO__),
+          applyBridge:typeof window.__TROZAL_APPLY_GLOBAL_RATIO__,
+          stageExists:Boolean(stage),
+          stageAspectRatio:stage?.style.aspectRatio||null,
+          stageStyle:stage?.getAttribute('style')||null,
+          stageParent:stage?.parentElement?.className||null,
+          dockParent:dock?.parentElement?.className||dock?.parentElement?.tagName||null,
+          ratioStatus:document.getElementById('trozalGlobalRatioStatus')?.textContent||null
+        };
+      });
+      throw new Error(error.message+' | ratio diagnostic='+JSON.stringify(snapshot)+' | pageErrors='+JSON.stringify(errors));
+    }
     const stageRatio=await page.locator('#stage').evaluate(el=>el.style.aspectRatio.replace(/\s+/g,''));
     assert.equal(stageRatio,'9/16','Main preview must adopt portrait ratio.');
 
