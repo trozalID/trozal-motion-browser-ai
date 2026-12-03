@@ -50,6 +50,7 @@ const { chromium } = require('playwright');
     const viewportBox=await page.locator('#trozal3DViewport').boundingBox();
     assert.ok(ratioControl.x>=viewportBox.x-1 && ratioControl.x+ratioControl.width<=viewportBox.x+viewportBox.width+1,'Preview ratio controls must remain fully inside the preview, not clipped to the right.');
     await page.locator('#trozal3DPreviewRatio').selectOption('9:16');
+    console.log('CANVAS3D_RATIO_AFTER_CHANGE',JSON.stringify(await page.evaluate(()=>{const e=document.querySelector('#trozal3DViewport'),r=e.getBoundingClientRect(),c=getComputedStyle(e);return{window:{width:innerWidth,height:innerHeight},ratio:document.querySelector('#trozal3DPreviewRatio').value,custom:c.getPropertyValue('--trozal-preview-ratio'),aspect:c.aspectRatio,width:c.width,height:c.height,inline:{width:e.style.width,height:e.style.height},rect:{x:r.x,y:r.y,width:r.width,height:r.height},main:{width:document.querySelector('#trozal3DMain').getBoundingClientRect().width,scrollWidth:document.querySelector('#trozal3DMain').scrollWidth}};})));
     await page.waitForFunction(()=>{const r=document.querySelector('#trozal3DViewport')?.getBoundingClientRect();return !!r&&Math.abs(r.width/r.height-9/16)<.035;},null,{timeout:5000});
     await page.locator('#trozal3DPreviewRatio').selectOption('16:9');
     const tabletLeftBefore=await page.locator('#trozal3DMain').evaluate(e=>getComputedStyle(e).getPropertyValue('--trozal-left-width').trim());
