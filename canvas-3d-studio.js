@@ -164,6 +164,13 @@ const st=document.createElement('style');st.id='trozalCanvas3DStyles';st.textCon
  #trozal3DWorkspace{min-height:60px!important;max-height:100%!important}
 }
 
+/* Final mobile portrait width contract: prevent the legacy center-track width
+   from shrinking the preview below the Professional 16:9 surface. */
+@media(max-width:650px){
+ #trozal3DMain{width:100vw!important;max-width:100vw!important;min-width:0!important;box-sizing:border-box!important;padding:6px!important;overflow-x:hidden!important;scrollbar-width:none!important}
+ #trozal3DMain > #trozal3DViewport{grid-column:1!important;grid-row:1!important;width:calc(100vw - 12px)!important;max-width:calc(100vw - 12px)!important;min-width:0!important;height:calc((100vw - 12px)*0.5625)!important;min-height:180px!important;max-height:none!important;aspect-ratio:16/9!important;box-sizing:border-box!important;justify-self:center!important;align-self:start!important;margin:0!important}
+}
+
 `;document.head.appendChild(st);
 const overlay=document.createElement('div');overlay.id='trozalCanvas3DOverlay';overlay.innerHTML=`
 <div id="trozalCanvas3DApp">
