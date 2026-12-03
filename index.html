@@ -6252,6 +6252,12 @@ if(viewport&&syncCanvas3D){
   for(const id of ['trozal3DCanvas','trozal3DCanvas2D','trozal3DCanvasGL1','trozal3DCanvasGPU']){
     const canvas=$(id);if(canvas){canvas.style.width='100%';canvas.style.height='100%';canvas.style.minHeight='0';}
   }
+
+  // Re-run Canvas 3D sizing after the global-ratio DOM/layout update settles.
+  // The viewport may be mounted or reflowed after the synchronous ratio change.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if($('trozal3DViewport'))window.dispatchEvent(new Event('resize'));
+  }));
 }
 const visual=$('visualMotionPreview');
 if(visual){const width=visual.clientWidth||visual.getBoundingClientRect().width;visual.style.aspectRatio=w+'/'+h;visual.style.height=Math.max(120,Math.min(420,width/r))+'px';}
