@@ -6237,7 +6237,7 @@ function registerSurface(element,options={}){
 }
 function applyRegisteredSurfaces(){
  for(const [element,options] of registeredSurfaces){if(!element.isConnected)registeredSurfaces.delete(element);else applySurface(element,options);}
- document.querySelectorAll('#itcvPreview,#visualMotionPreview,[data-trozal-preview-surface],.trozal-preview-surface').forEach(element=>applySurface(element));
+ document.querySelectorAll('#itcvPreview,#visualMotionPreview,#trozalJsMotionCanvasFrame,[data-trozal-preview-surface],.trozal-preview-surface').forEach(element=>applySurface(element));
 }
 window.TROZAL_PREVIEW_RATIO_CONTROLLER=Object.freeze({
  get value(){return select.value;},
@@ -6256,6 +6256,7 @@ window.TROZAL_PREVIEW_RATIO_CONTROLLER=Object.freeze({
 });
 function apply(syncCanvas3D=false){const [w,h]=ratio(),r=w/h,label=select.value==='custom'?w+':'+h:select.value;
 dockAbovePreview();
+const mode3Ratio=$('trozalJsPreviewRatio');if(mode3Ratio&&mode3Ratio.value!==select.value&&Array.from(mode3Ratio.options).some(option=>option.value===select.value)){mode3Ratio.value=select.value;mode3Ratio.dispatchEvent(new Event('change',{bubbles:true}));}
 custom.hidden=select.value!=='custom';
 const stage=$('stage');
 if(stage){stage.classList.add('trozal-ratio-active');const host=stage.parentElement;if(host){host.style.display='flex';host.style.justifyContent='center';host.style.alignItems='center';}
