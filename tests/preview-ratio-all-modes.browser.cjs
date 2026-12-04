@@ -101,6 +101,15 @@ const { chromium } = require('playwright');
     await page.locator('#trozalGlobalRatioWidth').fill('1000');
     await page.locator('#trozalGlobalRatioHeight').fill('1000');
     await page.waitForFunction(()=>{const r=document.getElementById('trozal3DViewport').getBoundingClientRect();return Math.abs(r.width/r.height-1)<0.03;});
+    await page.waitForSelector('#trozalJsMotionBtn',{timeout:15000});
+    await page.locator('#trozalJsMotionBtn').click();
+    await page.waitForSelector('#trozalJsMotionOverlay',{state:'visible',timeout:10000});
+    const mode3Options=await page.locator('#trozalJsPreviewRatio option').evaluateAll(options=>options.map(option=>option.value));
+    assert.deepEqual(mode3Options,expectedRatios,'Mode 3 must expose the same complete legacy ratio choices as the global controller.');
+    await page.locator('#trozalJsPreviewRatio').selectOption('9:19');
+    await page.waitForFunction(()=>{const el=document.getElementById('trozalJsMotionCanvasFrame'),r=el?.getBoundingClientRect();return r&&Math.abs(r.width/r.height-9/19)<.04&&document.getElementById('trozalGlobalPreviewRatio')?.value==='9:19';});
+    await page.evaluate(()=>window.TROZAL_PREVIEW_RATIO_CONTROLLER.set('4:5'));
+    await page.waitForFunction(()=>document.getElementById('trozalJsPreviewRatio')?.value==='4:5'&&document.getElementById('trozalJsMotionCanvasFrame')?.style.aspectRatio.replace(/\\s+/g,'')==='4/5');
     assert.deepEqual(errors,[],'Aspect ratio switching must not introduce browser runtime errors.');
     console.log('PASS: global preview ratios remain visible and apply to main + Canvas 3D modes.');
   } finally { await browser.close(); }
