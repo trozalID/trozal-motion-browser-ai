@@ -5574,12 +5574,11 @@ $('svgAiDetails')?.addEventListener('input',()=>window.trozalUpdateThemeBrief())
   const filename=(val('svgAiFilename')||[theme,specific].join('_')).replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'')||'trozal-motion';
   const count=Math.max(1,Math.min(10,Number(val('svgAiConceptCount','3'))||3));
   const duration=val('svgAiDuration','8 detik');
-  const ratio=val('svgAiRatio','16:9 landscape');
+  const ratio=val('svgAiRatio','16:9');
   const resolution=Math.max(1080,Number(val('svgAiResolution','2160'))||2160);
-  let width=resolution,height=Math.round(resolution*9/16);
-  if(/^9:16/.test(ratio)){width=Math.round(resolution*9/16);height=resolution;}
-  else if(/^1:1/.test(ratio)){width=height=resolution;}
-  else if(/^4:5/.test(ratio)){width=Math.round(resolution*4/5);height=resolution;}
+  const ratioParts=ratio==='custom'?[Number(val('svgAiRatioWidth','1920')),Number(val('svgAiRatioHeight','1080'))]:ratio.split(':').map(Number);
+  const ratioW=Math.max(1,Number(ratioParts[0])||16),ratioH=Math.max(1,Number(ratioParts[1])||9),ratioScale=resolution/Math.max(ratioW,ratioH);
+  const width=Math.max(1,Math.round(ratioW*ratioScale)),height=Math.max(1,Math.round(ratioH*ratioScale));
   const preset=val('svgAiMotionPreset','Auto — adaptif terhadap tema');
   const tempo=val('svgAiMotionTempo','Auto');
   const intensity=val('svgAiMotionIntensity','Auto');
@@ -6238,6 +6237,19 @@ function applyRegisteredSurfaces(){
  for(const [element,options] of registeredSurfaces){if(!element.isConnected)registeredSurfaces.delete(element);else applySurface(element,options);}
  document.querySelectorAll('#itcvPreview,#visualMotionPreview,#trozalJsMotionCanvasFrame,[data-trozal-preview-surface],.trozal-preview-surface').forEach(element=>applySurface(element));
 }
+const svgAiRatioSelect=$('svgAiRatio');
+if(svgAiRatioSelect){
+ svgAiRatioSelect.replaceChildren(...Object.keys(presets).map(value=>{const option=document.createElement('option');option.value=value;option.textContent=value+' · '+({ '16:9':'Landscape','9:16':'Portrait','1:1':'Square','4:5':'Social','3:4':'Portrait','2:3':'Poster','1:2':'Tall','3:2':'Photo','4:3':'Standard','5:4':'Classic','5:3':'Photo','16:10':'Desktop','18.7:9':'Phone','9:19':'Phone','9:19.5':'Phone','9:20':'Phone','2:1':'Wide','21:9':'Ultra-wide','2.35:1':'Cinema','2.39:1':'Cinema','32:9':'Super-ultrawide' }[value]||'Ratio');return option;}),Object.assign(document.createElement('option'),{value:'custom',textContent:'Custom'}));
+ const box=document.createElement('span');box.id='svgAiCustomRatio';box.hidden=true;box.style.cssText='display:none;gap:4px;align-items:center;margin:5px 0';
+ const width=document.createElement('input');width.id='svgAiRatioWidth';width.type='number';width.min='1';width.max='16384';width.value='1920';width.setAttribute('aria-label','Lebar rasio custom SVG AI');
+ const height=document.createElement('input');height.id='svgAiRatioHeight';height.type='number';height.min='1';height.max='16384';height.value='1080';height.setAttribute('aria-label','Tinggi rasio custom SVG AI');
+ [width,height].forEach(input=>input.style.cssText='width:78px;padding:6px;background:#081721;color:#eaf8ff;border:1px solid #32647a;border-radius:6px');
+ box.append(width,document.createTextNode(':'),height);svgAiRatioSelect.insertAdjacentElement('afterend',box);
+ const sync=()=>{const value=svgAiRatioSelect.value;box.hidden=value!=='custom';box.style.display=value==='custom'?'inline-flex':'none';if(select.value!==value){if(value==='custom')window.TROZAL_PREVIEW_RATIO_CONTROLLER?.set('custom',Number(width.value)||1920,Number(height.value)||1080);else window.TROZAL_PREVIEW_RATIO_CONTROLLER?.set(value);}};
+ svgAiRatioSelect.addEventListener('change',sync);
+ const customSync=()=>{if(svgAiRatioSelect.value!=='custom')return;window.TROZAL_PREVIEW_RATIO_CONTROLLER?.set('custom',Number(width.value)||1920,Number(height.value)||1080);};
+ width.addEventListener('input',customSync);height.addEventListener('input',customSync);
+}
 const visualRatioSelect=$('visualMotionRatio');
 if(visualRatioSelect){
  visualRatioSelect.replaceChildren(...Object.keys(presets).map(value=>{const option=document.createElement('option');option.value=value;option.textContent=value+' · '+({ '16:9':'Landscape','9:16':'Portrait','1:1':'Square','4:5':'Social','3:4':'Portrait','2:3':'Poster','1:2':'Tall','3:2':'Photo','4:3':'Standard','5:4':'Classic','5:3':'Photo','16:10':'Desktop','18.7:9':'Phone','9:19':'Phone','9:19.5':'Phone','9:20':'Phone','2:1':'Wide','21:9':'Ultra-wide','2.35:1':'Cinema','2.39:1':'Cinema','32:9':'Super-ultrawide' }[value]||'Ratio');return option;}),Object.assign(document.createElement('option'),{value:'custom',textContent:'Custom'}));
@@ -6285,6 +6297,12 @@ if(visualRatio&&Array.from(visualRatio.options).some(option=>option.value===sele
  let visualNeedsSync=visualRatio.value!==select.value;
  if(select.value==='custom'&&visualWidth&&visualHeight&&(Number(visualWidth.value)!==w||Number(visualHeight.value)!==h)){visualWidth.value=String(w);visualHeight.value=String(h);visualNeedsSync=true;}
  if(visualNeedsSync){visualRatio.value=select.value;visualRatio.dispatchEvent(new Event('change',{bubbles:true}));}
+}
+const svgRatio=$('svgAiRatio'),svgWidth=$('svgAiRatioWidth'),svgHeight=$('svgAiRatioHeight');
+if(svgRatio&&Array.from(svgRatio.options).some(option=>option.value===select.value)){
+ let svgNeedsSync=svgRatio.value!==select.value;
+ if(select.value==='custom'&&svgWidth&&svgHeight&&(Number(svgWidth.value)!==w||Number(svgHeight.value)!==h)){svgWidth.value=String(w);svgHeight.value=String(h);svgNeedsSync=true;}
+ if(svgNeedsSync){svgRatio.value=select.value;svgRatio.dispatchEvent(new Event('change',{bubbles:true}));}
 }
 custom.hidden=select.value!=='custom';
 const stage=$('stage');
