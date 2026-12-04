@@ -212,6 +212,51 @@ const overlay=document.createElement('div');overlay.id='trozalCanvas3DOverlay';o
 <div id="trozal3DTimelineActions"><button type="button" id="trozal3DLoop" aria-pressed="true">↻ Loop: ON</button><button type="button" id="trozal3DExportJson">Export Scene</button></div><div id="trozal3DStatus" role="status" aria-live="polite">Ready.</div></footer></div>`;
 document.body.appendChild(overlay);
 const main=overlay.querySelector('#trozal3DMain'),mobilePreview=overlay.querySelector('#trozal3DViewport'),left=overlay.querySelector('#trozal3DLeft'),right=overlay.querySelector('#trozal3DRight');
+
+function mountPhase168RigWorkspace(){
+ if(!right||right.querySelector('#trozal3DRigWorkspace'))return;
+ const panel=document.createElement('section');panel.id='trozal3DRigWorkspace';panel.setAttribute('aria-label','Phase 16.8 rig editor');
+ panel.style.cssText='margin-top:12px;padding:11px;border:1px solid #8a65d6;border-radius:10px;background:linear-gradient(150deg,#30234f,#171c35);color:#f2ecff;box-shadow:inset 0 0 0 1px #a68be522';
+ panel.innerHTML='<h3 style="margin:0 0 6px;color:#e0caff;font-size:11px;letter-spacing:.08em">PHASE 16.8 · RIG WORKSPACE</h3><p style="margin:0 0 9px;color:#b9acd9;font-size:10px">Engine + visual controls · live WebGL2 skeletal preview</p><button type="button" id="trozal3DRigCreate" class="primary" style="width:100%">＋ Create Demo Humanoid</button><div id="trozal3DRigControls" style="display:none;margin-top:9px"><label style="display:grid;gap:4px;font-size:10px;color:#cfc2ec">Selected bone<select id="trozal3DRigBone" style="padding:7px;background:#171126;color:#fff;border:1px solid #7655aa;border-radius:6px"></select></label><div id="trozal3DRigSliders" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px"></div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:9px"><button type="button" id="trozal3DRigReset">Reset Pose</button><button type="button" id="trozal3DRigExport">Export Rig JSON</button><button type="button" id="trozal3DRigRemove">Remove Rig</button></div></div><p id="trozal3DRigStatus" role="status" aria-live="polite" style="margin:9px 0 0;color:#bba9e8;font-size:10px">No rig loaded. Create the demo humanoid to edit bones in the viewport.</p>';
+ right.appendChild(panel);
+ const $p=id=>panel.querySelector('#'+id),status=$p('trozal3DRigStatus'),controls=$p('trozal3DRigControls'),boneSelect=$p('trozal3DRigBone'),sliders=$p('trozal3DRigSliders');
+ let workspace=null,rigId='phase168-demo-humanoid';
+ const axisDefs=[['tx','Translate X',-1,1,.01],['ty','Translate Y',-1,1,.01],['tz','Translate Z',-1,1,.01],['rz','Rotate Z',-180,180,1]];
+ axisDefs.forEach(([id,label,min,max,step])=>{const wrap=document.createElement('label');wrap.style.cssText='display:grid;gap:3px;font-size:9px;color:#cfc2ec';wrap.innerHTML='<span>'+label+' <output id="out-'+id+'">0</output></span><input id="slider-'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="0" style="width:100%;accent-color:#bd91ff">';sliders.appendChild(wrap);});
+ const selectedBone=()=>workspace?.getState().rig.bones.find(b=>b.id===boneSelect.value);
+ function rotationZ(q){return Math.atan2(2*(q[3]*q[2]+q[0]*q[1]),1-2*(q[1]*q[1]+q[2]*q[2]))*180/Math.PI;}
+ function refresh(){
+  if(!workspace)return;const st=workspace.getState(),bone=st.rig.bones.find(b=>b.id===st.selectedBoneId)||st.rig.bones[0];
+  boneSelect.replaceChildren(...st.rig.bones.map(b=>{const o=document.createElement('option');o.value=b.id;o.textContent=b.id;return o;}));boneSelect.value=bone.id;
+  const values={tx:bone.translation[0],ty:bone.translation[1],tz:bone.translation[2],rz:rotationZ(bone.rotation)};
+  axisDefs.forEach(([id])=>{$p('slider-'+id).value=String(values[id]);$p('out-'+id).textContent=Number(values[id]).toFixed(id==='rz'?0:2);});
+  controls.style.display='block';status.textContent=st.boneCount+' bones · '+workspace.stats.vertexCount+' weighted vertices · '+(window.TROZAL_CANVAS_3D?.status?.renderer||'WebGL2');
+ }
+ function applyControls(){
+  if(!workspace)return;const bone=selectedBone();if(!bone)return;
+  const v=id=>Number($p('slider-'+id).value),half=v('rz')*Math.PI/360;
+  const pose=workspace.updateBoneTransform(bone.id,{translation:[v('tx'),v('ty'),v('tz')],rotation:[0,0,Math.sin(half),Math.cos(half)]});
+  window.TROZAL_CANVAS_3D.setPhase16RigPose(rigId,pose);
+  axisDefs.forEach(([id])=>$p('out-'+id).textContent=Number(v(id)).toFixed(id==='rz'?0:2));
+  status.textContent='Live pose updated · '+bone.id+' · '+workspace.stats.boneCount+' bones';
+ }
+ $p('trozal3DRigCreate').addEventListener('click',async()=>{
+  try{
+   const api=window.TROZAL_ENGINE_PHASE16_8;if(!api)throw Error('Phase 16.8 engine module is not loaded');
+   if(workspace){window.TROZAL_CANVAS_3D.removePhase16Rig(rigId);workspace.dispose();}
+   const fixture=api.createHumanoidFixture();workspace=api.createWorkspace(fixture.rig,fixture.geometry);
+   const attached=await window.TROZAL_CANVAS_3D.registerPhase16Rig(rigId,{rig:fixture.rig,geometry:fixture.geometry,color:fixture.color,transform:fixture.transform});
+   controls.style.display='block';refresh();status.textContent='Demo humanoid attached · '+attached.boneCount+' bones · '+attached.vertexCount+' vertices · WebGL2';
+  }catch(error){status.textContent='Rig creation failed: '+(error?.message||String(error));}
+ });
+ boneSelect.addEventListener('change',()=>{if(workspace){workspace.selectBone(boneSelect.value);refresh();}});
+ axisDefs.forEach(([id])=>$p('slider-'+id).addEventListener('input',applyControls));
+ $p('trozal3DRigReset').addEventListener('click',()=>{if(!workspace)return;const pose=workspace.resetPose();window.TROZAL_CANVAS_3D.setPhase16RigPose(rigId,pose);refresh();status.textContent='Bind pose restored.';});
+ $p('trozal3DRigExport').addEventListener('click',()=>{if(!workspace)return;const blob=new Blob([JSON.stringify(workspace.exportRig(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='trozal-phase16-8-rig.json';a.click();URL.revokeObjectURL(url);});
+ $p('trozal3DRigRemove').addEventListener('click',()=>{if(!workspace)return;window.TROZAL_CANVAS_3D.removePhase16Rig(rigId);workspace.dispose();workspace=null;controls.style.display='none';status.textContent='Rig removed from the Canvas 3D viewport.';});
+}
+mountPhase168RigWorkspace();
+
 if(mobilePreview){mobilePreview.style.setProperty('margin-left','0','important');mobilePreview.style.setProperty('margin-right','0','important');}
 const workspace=document.createElement('section');workspace.id='trozal3DWorkspace';workspace.setAttribute('aria-label','Scene workspace');
 workspace.innerHTML='<div id="trozal3DWorkspaceHeader"><strong>SCENE WORKSPACE</strong><button type="button" data-workspace-tab="assets" aria-selected="true">Asset Browser</button><button type="button" data-workspace-tab="animation" aria-selected="false">Animation</button><button type="button" data-workspace-tab="console" aria-selected="false">Console</button></div><div id="trozal3DWorkspaceContent" role="tabpanel"></div>';
