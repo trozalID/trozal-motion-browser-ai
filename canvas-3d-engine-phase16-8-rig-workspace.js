@@ -69,7 +69,7 @@
   function resetPose(){ensure();initial.bones.forEach(b=>editor.updateTransform(b.id,{translation:b.translation,rotation:b.rotation,scale:b.scale}));return poseOverrides();}
   function subscribe(fn){ensure();if(typeof fn!=='function')throw Error('Workspace listener must be a function');listeners.add(fn);return()=>listeners.delete(fn);}
   function dispose(){if(disposed)return;disposed=true;unsubscribe();listeners.clear();}
-  return Object.freeze({selectBone(id){ensure();return editor.select(String(id));},updateBoneTransform,resetPose,getPoseOverrides:poseOverrides,getState:state,exportRig(){ensure();return editor.exportRig();},subscribe,dispose,get stats(){return{...stats,boneCount:state().boneCount,selectedBoneId:state().selectedBoneId,disposed};}});
+  return Object.freeze({selectBone(id){ensure();return editor.select(String(id));},updateBoneTransform,resetPose,getPoseOverrides(){ensure();return poseOverrides();},getState:state,exportRig(){ensure();return editor.exportRig();},subscribe,dispose,get stats(){return{...stats,boneCount:state().boneCount,selectedBoneId:state().selectedBoneId,disposed};}});
  }
  return Object.freeze({version:'16.8.0',validateGeometry,createHumanoidFixture,createWorkspace});
 });
