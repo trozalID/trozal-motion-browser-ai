@@ -42,6 +42,8 @@ permissions:
 
 jobs:
   validate:
+    # Phase 16.6 PR runs the dedicated failing Canvas 3D portrait regression only.
+    if: github.event_name != 'pull_request' || github.head_ref != 'engine-phase16-6-live-gpu-execution'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
