@@ -130,6 +130,8 @@ const { chromium } = require('playwright');
     await page.locator('#trozalGlobalRatioWidth').fill('1000');
     await page.locator('#trozalGlobalRatioHeight').fill('1000');
     await page.waitForFunction(()=>{const r=document.getElementById('trozal3DViewport').getBoundingClientRect();return Math.abs(r.width/r.height-1)<0.03;});
+    await page.locator('#trozal3DClose').click();
+    await page.waitForFunction(()=>document.getElementById('trozalCanvas3DOverlay')?.style.display==='none');
     await page.waitForSelector('#trozalJsMotionBtn',{timeout:15000});
     await page.locator('#trozalJsMotionBtn').click();
     await page.waitForSelector('#trozalJsMotionOverlay',{state:'visible',timeout:10000});
