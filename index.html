@@ -6211,9 +6211,11 @@ function applySurface(element,options={}){
  element.style.setProperty('max-width','100%');
  element.style.setProperty('box-sizing','border-box');
  if(element.tagName==='IFRAME'){
-  const host=element.parentElement,hostWidth=Math.max(1,host?.clientWidth||element.clientWidth||320);
-  element.style.setProperty('width','100%','important');
-  element.style.setProperty('height',Math.max(1,Math.round(hostWidth/r))+'px','important');
+  const host=element.parentElement,hostWidth=Math.max(1,host?.clientWidth||element.clientWidth||320),maxHeight=Math.max(120,Number(options.maxHeight)||420);
+  const width=Math.min(hostWidth,maxHeight*r),height=width/r;
+  element.style.setProperty('width',Math.round(width)+'px','important');
+  element.style.setProperty('height',Math.round(height)+'px','important');
+  element.style.setProperty('margin-inline','auto');
   element.style.setProperty('display','block');
  }else if(options.fit==='contain'||element.dataset.trozalPreviewFit==='contain'){
   const host=element.parentElement,hostWidth=Math.max(1,host?.clientWidth||element.clientWidth||320);
@@ -6321,7 +6323,7 @@ if(viewport&&syncCanvas3D){
 }
 applyRegisteredSurfaces();
 const visual=$('visualMotionPreview');
-if(visual){const width=visual.clientWidth||visual.getBoundingClientRect().width;visual.style.aspectRatio=w+'/'+h;visual.style.height=Math.max(120,Math.min(420,width/r))+'px';}
+if(visual)applySurface(visual,{maxHeight:420});
 document.querySelectorAll('#t3dMultiPreviewCards .t3d-preview-thumb').forEach(canvas=>{canvas.style.aspectRatio=w+'/'+h;canvas.style.height='auto';canvas.style.maxHeight='280px';});
 const status=$('trozalGlobalRatioStatus');if(status)status.textContent=label+' · '+Math.round(r*1000)/1000+' aspect';
 try{localStorage.setItem('trozal-global-preview-ratio',select.value);localStorage.setItem('trozal-global-preview-custom',JSON.stringify([Number($('trozalGlobalRatioWidth').value),Number($('trozalGlobalRatioHeight').value)]));}catch(_){}
