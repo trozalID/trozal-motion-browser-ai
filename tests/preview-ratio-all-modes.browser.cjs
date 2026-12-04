@@ -53,6 +53,13 @@ const { chromium } = require('playwright');
     for(const preview of secondaryPreviews.filter(item=>item.exists)){
       assert.ok(Math.abs(preview.ratio-9/16)<.04,preview.id+' must follow the shared portrait ratio; actual='+JSON.stringify(preview));
     }
+    await page.waitForSelector('#itcvRatio',{timeout:15000});
+    const mode5Options=await page.locator('#itcvRatio option').evaluateAll(options=>options.map(option=>option.value));
+    assert.deepEqual(mode5Options,expectedRatios,'Mode 5 must expose the same complete legacy ratio choices as the global controller.');
+    await page.locator('#itcvRatio').selectOption('3:4');
+    await page.waitForFunction(()=>document.getElementById('trozalGlobalPreviewRatio')?.value==='3:4'&&Math.abs((()=>{const r=document.getElementById('itcvPreview').getBoundingClientRect();return r.width/r.height;})()-3/4)<.04);
+    await page.evaluate(()=>window.TROZAL_PREVIEW_RATIO_CONTROLLER.set('2.39:1'));
+    await page.waitForFunction(()=>document.getElementById('itcvRatio')?.value==='2.39:1'&&Math.abs((()=>{const r=document.getElementById('itcvPreview').getBoundingClientRect();return r.width/r.height;})()-2.39)<.06);
 
     // The ratio dock must stay directly above Live Preview in every editor mode.
     const placement=await dock.evaluate(el=>({
@@ -92,6 +99,10 @@ const { chromium } = require('playwright');
     }
     const portrait=await page.locator('#trozal3DViewport').evaluate(el=>{const r=el.getBoundingClientRect();return r.width/r.height;});
     assert.ok(Math.abs(portrait-9/16)<0.03,'Canvas 3D viewport must honor the selected portrait aspect ratio.');
+    await page.locator('#trozal3DPreviewRatio').selectOption('9:20');
+    await page.waitForFunction(()=>document.getElementById('trozalGlobalPreviewRatio')?.value==='9:20');
+    await page.evaluate(()=>window.TROZAL_PREVIEW_RATIO_CONTROLLER.set('21:9'));
+    await page.waitForFunction(()=>document.getElementById('trozal3DPreviewRatio')?.value==='21:9');
     await ratio.selectOption('21:9');
     await page.waitForFunction(()=>{
       const r=document.getElementById('trozal3DViewport')?.getBoundingClientRect();
@@ -106,6 +117,8 @@ const { chromium } = require('playwright');
     await page.waitForSelector('#trozalJsMotionOverlay',{state:'visible',timeout:10000});
     const mode3Options=await page.locator('#trozalJsPreviewRatio option').evaluateAll(options=>options.map(option=>option.value));
     assert.deepEqual(mode3Options,expectedRatios,'Mode 3 must expose the same complete legacy ratio choices as the global controller.');
+    const mode3PromptOptions=await page.locator('#trozalJsPromptRatio option').evaluateAll(options=>options.map(option=>option.value));
+    assert.deepEqual(mode3PromptOptions,expectedRatios,'Mode 3 AI prompt ratio control must retain the complete shared preset list.');
     await page.locator('#trozalJsPreviewRatio').selectOption('9:19');
     await page.waitForFunction(()=>{const el=document.getElementById('trozalJsMotionCanvasFrame'),r=el?.getBoundingClientRect();return r&&Math.abs(r.width/r.height-9/19)<.04&&document.getElementById('trozalGlobalPreviewRatio')?.value==='9:19';});
     await page.evaluate(()=>window.TROZAL_PREVIEW_RATIO_CONTROLLER.set('4:5'));
