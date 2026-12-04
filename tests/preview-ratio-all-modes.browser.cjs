@@ -12,6 +12,15 @@ const { chromium } = require('playwright');
     const dock=page.locator('#trozalGlobalRatioDock');
     await dock.waitFor({state:'visible'});
     const ratio=page.locator('#trozalGlobalPreviewRatio');
+    const expectedRatios=['16:9','9:16','1:1','4:5','3:4','2:3','1:2','3:2','4:3','5:4','5:3','16:10','18.7:9','9:19','9:19.5','9:20','2:1','21:9','2.35:1','2.39:1','32:9','custom'];
+    const ratioOptions=await ratio.locator('option').evaluateAll(options=>options.map(option=>option.value));
+    assert.deepEqual(ratioOptions,expectedRatios,'The full legacy ratio preset list and Custom option must remain available.');
+    const controllerReady=await page.evaluate(()=>Boolean(window.TROZAL_PREVIEW_RATIO_CONTROLLER&&typeof window.TROZAL_PREVIEW_RATIO_CONTROLLER.register==='function'&&typeof window.TROZAL_PREVIEW_RATIO_CONTROLLER.refresh==='function'));
+    const visualOptions=await page.locator('#visualMotionRatio option').evaluateAll(options=>options.map(option=>option.value));
+    assert.deepEqual(visualOptions,expectedRatios,'Visual Motion Composer must expose the complete shared ratio choices.');
+    const svgAiOptions=await page.locator('#svgAiRatio option').evaluateAll(options=>options.map(option=>option.value));
+    assert.deepEqual(svgAiOptions,expectedRatios,'SVG AI prompt canvas must expose the complete shared ratio choices.');
+    assert.ok(controllerReady,'Every Browser mode must use the shared Preview Ratio Controller API.');
     await ratio.selectOption('9:16');
     // CSSOM canonicalizes aspect-ratio serialization with optional spaces.
     // Compare normalized values rather than relying on browser-specific formatting.
@@ -41,6 +50,30 @@ const { chromium } = require('playwright');
     }
     const stageRatio=await page.locator('#stage').evaluate(el=>el.style.aspectRatio.replace(/\s+/g,''));
     assert.equal(stageRatio,'9/16','Main preview must adopt portrait ratio.');
+    await page.waitForFunction(()=>document.getElementById('visualMotionRatio')?.value==='9:16'&&document.getElementById('svgAiRatio')?.value==='9:16');
+    const secondaryPreviews=await page.evaluate(()=>{
+      const ids=['itcvPreview','visualMotionPreview'];
+      return ids.map(id=>{const el=document.getElementById(id);if(!el)return{id,exists:false};const r=el.getBoundingClientRect();return{id,exists:true,ratio:r.width/Math.max(1,r.height),styleRatio:el.style.aspectRatio.replace(/\s+/g,'')};});
+    });
+    for(const preview of secondaryPreviews.filter(item=>item.exists)){
+      if(preview.ratio>0)assert.ok(Math.abs(preview.ratio-9/16)<.04,preview.id+' must follow the shared portrait ratio; actual='+JSON.stringify(preview));
+      else assert.equal(preview.styleRatio,'9/16',preview.id+' must retain the selected portrait ratio while its mode is hidden.');
+    }
+    await page.locator('#visualMotionRatio').selectOption('9:19');
+    await page.waitForFunction(()=>document.getElementById('trozalGlobalPreviewRatio')?.value==='9:19'&&document.getElementById('svgAiRatio')?.value==='9:19');
+    await page.evaluate(()=>window.TROZAL_PREVIEW_RATIO_CONTROLLER.set('16:10'));
+    await page.waitForFunction(()=>document.getElementById('visualMotionRatio')?.value==='16:10'&&document.getElementById('svgAiRatio')?.value==='16:10');
+    await page.locator('#itcvModeBtn').click();
+    await page.waitForFunction(()=>{const el=document.getElementById('itcvPreview'),r=el?.getBoundingClientRect();return r&&r.width>0&&r.height>0;});
+    await page.waitForSelector('#itcvRatio',{timeout:15000});
+    const mode5Options=await page.locator('#itcvRatio option').evaluateAll(options=>options.map(option=>option.value));
+    assert.deepEqual(mode5Options,expectedRatios,'Mode 5 must expose the same complete legacy ratio choices as the global controller.');
+    await page.locator('#itcvRatio').selectOption('3:4');
+    await page.waitForFunction(()=>document.getElementById('trozalGlobalPreviewRatio')?.value==='3:4'&&Math.abs((()=>{const r=document.getElementById('itcvPreview').getBoundingClientRect();return r.width/r.height;})()-3/4)<.04);
+    await page.evaluate(()=>window.TROZAL_PREVIEW_RATIO_CONTROLLER.set('2.39:1'));
+    await page.waitForFunction(()=>document.getElementById('itcvRatio')?.value==='2.39:1'&&Math.abs((()=>{const r=document.getElementById('itcvPreview').getBoundingClientRect();return r.width/r.height;})()-2.39)<.06);
+    await page.locator('#itcvBack').click();
+    await page.waitForFunction(()=>document.querySelector('.app')?.style.display!=='none');
 
     // The ratio dock must stay directly above Live Preview in every editor mode.
     const placement=await dock.evaluate(el=>({
@@ -80,6 +113,10 @@ const { chromium } = require('playwright');
     }
     const portrait=await page.locator('#trozal3DViewport').evaluate(el=>{const r=el.getBoundingClientRect();return r.width/r.height;});
     assert.ok(Math.abs(portrait-9/16)<0.03,'Canvas 3D viewport must honor the selected portrait aspect ratio.');
+    await page.locator('#trozal3DPreviewRatio').selectOption('9:20');
+    await page.waitForFunction(()=>document.getElementById('trozalGlobalPreviewRatio')?.value==='9:20');
+    await page.evaluate(()=>window.TROZAL_PREVIEW_RATIO_CONTROLLER.set('21:9'));
+    await page.waitForFunction(()=>document.getElementById('trozal3DPreviewRatio')?.value==='21:9');
     await ratio.selectOption('21:9');
     await page.waitForFunction(()=>{
       const r=document.getElementById('trozal3DViewport')?.getBoundingClientRect();
@@ -89,6 +126,17 @@ const { chromium } = require('playwright');
     await page.locator('#trozalGlobalRatioWidth').fill('1000');
     await page.locator('#trozalGlobalRatioHeight').fill('1000');
     await page.waitForFunction(()=>{const r=document.getElementById('trozal3DViewport').getBoundingClientRect();return Math.abs(r.width/r.height-1)<0.03;});
+    await page.waitForSelector('#trozalJsMotionBtn',{timeout:15000});
+    await page.locator('#trozalJsMotionBtn').click();
+    await page.waitForSelector('#trozalJsMotionOverlay',{state:'visible',timeout:10000});
+    const mode3Options=await page.locator('#trozalJsPreviewRatio option').evaluateAll(options=>options.map(option=>option.value));
+    assert.deepEqual(mode3Options,expectedRatios,'Mode 3 must expose the same complete legacy ratio choices as the global controller.');
+    const mode3PromptOptions=await page.locator('#trozalJsPromptRatio option').evaluateAll(options=>options.map(option=>option.value));
+    assert.deepEqual(mode3PromptOptions,expectedRatios,'Mode 3 AI prompt ratio control must retain the complete shared preset list.');
+    await page.locator('#trozalJsPreviewRatio').selectOption('9:19');
+    await page.waitForFunction(()=>{const el=document.getElementById('trozalJsMotionCanvasFrame'),r=el?.getBoundingClientRect();return r&&Math.abs(r.width/r.height-9/19)<.04&&document.getElementById('trozalGlobalPreviewRatio')?.value==='9:19';});
+    await page.evaluate(()=>window.TROZAL_PREVIEW_RATIO_CONTROLLER.set('4:5'));
+    await page.waitForFunction(()=>document.getElementById('trozalJsPreviewRatio')?.value==='4:5'&&document.getElementById('trozalJsMotionCanvasFrame')?.style.aspectRatio.replace(/\s+/g,'')==='4/5');
     assert.deepEqual(errors,[],'Aspect ratio switching must not introduce browser runtime errors.');
     console.log('PASS: global preview ratios remain visible and apply to main + Canvas 3D modes.');
   } finally { await browser.close(); }
