@@ -7,7 +7,7 @@ const qz=deg=>{const h=deg*Math.PI/360;return[0,0,Math.sin(h),Math.cos(h)];};
 function createDemoClips(){
  const times=[0,.3,.6,.9,1.2],swing=[-24,0,24,0,-24],arm=[18,0,-18,0,18],zero=[0,0,0,0,0];
  const track=(target,path,values)=>({target,path,keys:times.map((time,i)=>({time,value:path==='rotation'?qz(values[i]):[0,values[i],0]}))});
- const walk={name:'Walk Cycle',duration:1.2,tracks:[track('upperLegL','rotation',swing),track('upperLegR','rotation',swing.map(v=>-v)),track('upperArmL','rotation',arm),track('upperArmR','rotation',arm.map(v=>-v)),track('forearmL','rotation',zero),track('forearmR','rotation',zero),track('spine','translation',[0,.018,0,.018,0])],events:[{time:.3,name:'left-foot-contact'},{time:.9,name:'right-foot-contact'}]};
+ const walk={name:'Walk Cycle',duration:1.2,tracks:[track('upperLegL','rotation',swing),track('upperLegR','rotation',swing.map(v=>-v)),track('upperArmL','rotation',arm),track('upperArmR','rotation',arm.map(v=>-v)),track('forearmL','rotation',zero),track('forearmR','rotation',zero),track('spine','translation',[.52,.538,.52,.538,.52])],events:[{time:.3,name:'left-foot-contact'},{time:.9,name:'right-foot-contact'}]};
  const idle={name:'Idle',duration:2.4,tracks:[{target:'spine',path:'translation',keys:[{time:0,value:[0,.52,0]},{time:1.2,value:[0,.56,0]},{time:2.4,value:[0,.52,0]}]},{target:'upperArmL',path:'rotation',keys:[{time:0,value:qz(2)},{time:1.2,value:qz(0)},{time:2.4,value:qz(2)}]},{target:'upperArmR',path:'rotation',keys:[{time:0,value:qz(-2)},{time:1.2,value:qz(0)},{time:2.4,value:qz(-2)}]}],events:[]};
  return[idle,walk];
 }
