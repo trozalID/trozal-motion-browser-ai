@@ -3017,7 +3017,7 @@ function visualMotionPreviewSetRatio(){
  const frame=$('visualMotionPreview'),value=$('visualMotionRatio')?.value||'16:9',controller=window.TROZAL_PREVIEW_RATIO_CONTROLLER;
  if(!frame)return;
  let parts=value==='custom'?(controller?.dimensions||[Number($('visualMotionRatioWidth')?.value)||1920,Number($('visualMotionRatioHeight')?.value)||1080]):value.split(':').map(Number);
- const w=Number(parts[0])||16,h=Number(parts[1])||9,r=w/h,hostWidth=Math.max(1,frame.parentElement?.clientWidth||frame.clientWidth||320),width=Math.min(hostWidth,320*r);
+ const w=Number(parts[0])||16,h=Number(parts[1])||9,r=w/h,host=frame.parentElement,hostStyle=host?getComputedStyle(host):null,hostWidth=Math.max(1,(host?.clientWidth||frame.clientWidth||320)-(parseFloat(hostStyle?.paddingLeft)||0)-(parseFloat(hostStyle?.paddingRight)||0)),width=Math.min(hostWidth,320*r);
  frame.style.aspectRatio=w+' / '+h;frame.style.width=Math.round(width)+'px';frame.style.height=Math.round(width/r)+'px';frame.style.maxWidth='100%';frame.style.maxHeight='none';frame.style.marginInline='auto';
 }
 
@@ -6209,7 +6209,7 @@ function applySurface(element,options={}){
  element.style.setProperty('max-width','100%');
  element.style.setProperty('box-sizing','border-box');
  if(element.tagName==='IFRAME'){
-  const host=element.parentElement,hostWidth=Math.max(1,host?.clientWidth||element.clientWidth||320),maxHeight=Math.max(120,Number(options.maxHeight)||420);
+  const host=element.parentElement,hostStyle=host?getComputedStyle(host):null,hostWidth=Math.max(1,(host?.clientWidth||element.clientWidth||320)-(parseFloat(hostStyle?.paddingLeft)||0)-(parseFloat(hostStyle?.paddingRight)||0)),maxHeight=Math.max(120,Number(options.maxHeight)||420);
   const width=Math.min(hostWidth,maxHeight*r),height=width/r;
   element.style.setProperty('width',Math.round(width)+'px','important');
   element.style.setProperty('height',Math.round(height)+'px','important');
