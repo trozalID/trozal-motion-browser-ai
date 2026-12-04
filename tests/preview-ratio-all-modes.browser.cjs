@@ -48,7 +48,7 @@ const { chromium } = require('playwright');
     assert.equal(stageRatio,'9/16','Main preview must adopt portrait ratio.');
     const secondaryPreviews=await page.evaluate(()=>{
       const ids=['itcvPreview','visualMotionPreview'];
-      return ids.map(id=>{const el=document.getElementById(id);if(!el)return{id,exists:false};const r=el.getBoundingClientRect();return{id,exists:true,ratio:r.width/Math.max(1,r.height),styleRatio:el.style.aspectRatio.replace(/\\s+/g,'')};});
+      return ids.map(id=>{const el=document.getElementById(id);if(!el)return{id,exists:false};const r=el.getBoundingClientRect();return{id,exists:true,ratio:r.width/Math.max(1,r.height),styleRatio:el.style.aspectRatio.replace(/\s+/g,'')};});
     });
     for(const preview of secondaryPreviews.filter(item=>item.exists)){
       assert.ok(Math.abs(preview.ratio-9/16)<.04,preview.id+' must follow the shared portrait ratio; actual='+JSON.stringify(preview));
@@ -109,7 +109,7 @@ const { chromium } = require('playwright');
     await page.locator('#trozalJsPreviewRatio').selectOption('9:19');
     await page.waitForFunction(()=>{const el=document.getElementById('trozalJsMotionCanvasFrame'),r=el?.getBoundingClientRect();return r&&Math.abs(r.width/r.height-9/19)<.04&&document.getElementById('trozalGlobalPreviewRatio')?.value==='9:19';});
     await page.evaluate(()=>window.TROZAL_PREVIEW_RATIO_CONTROLLER.set('4:5'));
-    await page.waitForFunction(()=>document.getElementById('trozalJsPreviewRatio')?.value==='4:5'&&document.getElementById('trozalJsMotionCanvasFrame')?.style.aspectRatio.replace(/\\s+/g,'')==='4/5');
+    await page.waitForFunction(()=>document.getElementById('trozalJsPreviewRatio')?.value==='4:5'&&document.getElementById('trozalJsMotionCanvasFrame')?.style.aspectRatio.replace(/\s+/g,'')==='4/5');
     assert.deepEqual(errors,[],'Aspect ratio switching must not introduce browser runtime errors.');
     console.log('PASS: global preview ratios remain visible and apply to main + Canvas 3D modes.');
   } finally { await browser.close(); }
