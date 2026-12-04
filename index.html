@@ -6203,6 +6203,55 @@ function dockAbovePreview(){
 }
 const presets={'16:9':[16,9],'9:16':[9,16],'1:1':[1,1],'4:5':[4,5],'3:4':[3,4],'2:3':[2,3],'1:2':[1,2],'3:2':[3,2],'4:3':[4,3],'5:4':[5,4],'5:3':[5,3],'16:10':[16,10],'18.7:9':[18.7,9],'9:19':[9,19],'9:19.5':[9,19.5],'9:20':[9,20],'2:1':[2,1],'21:9':[21,9],'2.35:1':[2.35,1],'2.39:1':[2.39,1],'32:9':[32,9]};
 function ratio(){const pair=presets[select.value]||(select.value==='custom'?[Number($('trozalGlobalRatioWidth').value),Number($('trozalGlobalRatioHeight').value)]:[16,9]);if(!pair.every(v=>Number.isFinite(v)&&v>0))return [16,9];return pair;}
+const registeredSurfaces=new Map();
+function applySurface(element,options={}){
+ if(!element||!element.style)return false;
+ const [w,h]=ratio(),r=w/h;
+ element.style.setProperty('aspect-ratio',w+'/'+h,'important');
+ element.style.setProperty('max-width','100%');
+ element.style.setProperty('box-sizing','border-box');
+ if(element.tagName==='IFRAME'){
+  const host=element.parentElement,hostWidth=Math.max(1,host?.clientWidth||element.clientWidth||320);
+  element.style.setProperty('width','100%','important');
+  element.style.setProperty('height',Math.max(1,Math.round(hostWidth/r))+'px','important');
+  element.style.setProperty('display','block');
+ }else if(options.fit==='contain'||element.dataset.trozalPreviewFit==='contain'){
+  const host=element.parentElement,hostWidth=Math.max(1,host?.clientWidth||element.clientWidth||320);
+  const hostHeight=Math.max(1,host?.clientHeight||window.innerHeight*.68);
+  const width=Math.min(hostWidth,hostHeight*r),height=width/r;
+  element.style.setProperty('width',Math.round(width)+'px','important');
+  element.style.setProperty('height',Math.round(height)+'px','important');
+  element.style.setProperty('min-width','0','important');
+  element.style.setProperty('min-height','0','important');
+ }
+ return true;
+}
+function registerSurface(element,options={}){
+ if(typeof element==='string')element=$(element.replace(/^#/,''));
+ if(!element)return()=>{};
+ registeredSurfaces.set(element,{...options});
+ applySurface(element,options);
+ return()=>registeredSurfaces.delete(element);
+}
+function applyRegisteredSurfaces(){
+ for(const [element,options] of registeredSurfaces){if(!element.isConnected)registeredSurfaces.delete(element);else applySurface(element,options);}
+ document.querySelectorAll('#itcvPreview,#visualMotionPreview,[data-trozal-preview-surface],.trozal-preview-surface').forEach(element=>applySurface(element));
+}
+window.TROZAL_PREVIEW_RATIO_CONTROLLER=Object.freeze({
+ get value(){return select.value;},
+ get dimensions(){return ratio().slice();},
+ get aspectRatio(){const [w,h]=ratio();return w/h;},
+ get presets(){return Object.freeze(Object.keys(presets));},
+ register:registerSurface,
+ applyTo:applySurface,
+ refresh:applyRegisteredSurfaces,
+ set(value,width,height){
+  if(value==='custom'){select.value='custom';if(width!=null)$('trozalGlobalRatioWidth').value=String(width);if(height!=null)$('trozalGlobalRatioHeight').value=String(height);}
+  else if(Object.prototype.hasOwnProperty.call(presets,value))select.value=value;
+  else return false;
+  apply(true);return true;
+ }
+});
 function apply(syncCanvas3D=false){const [w,h]=ratio(),r=w/h,label=select.value==='custom'?w+':'+h:select.value;
 dockAbovePreview();
 custom.hidden=select.value!=='custom';
@@ -6270,6 +6319,7 @@ if(viewport&&syncCanvas3D){
     if($('trozal3DViewport'))window.dispatchEvent(new Event('resize'));
   }));
 }
+applyRegisteredSurfaces();
 const visual=$('visualMotionPreview');
 if(visual){const width=visual.clientWidth||visual.getBoundingClientRect().width;visual.style.aspectRatio=w+'/'+h;visual.style.height=Math.max(120,Math.min(420,width/r))+'px';}
 document.querySelectorAll('#t3dMultiPreviewCards .t3d-preview-thumb').forEach(canvas=>{canvas.style.aspectRatio=w+'/'+h;canvas.style.height='auto';canvas.style.maxHeight='280px';});
