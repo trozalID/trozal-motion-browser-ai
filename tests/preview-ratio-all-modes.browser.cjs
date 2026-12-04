@@ -85,6 +85,8 @@ const { chromium } = require('playwright');
     }));
     assert.ok(placement.previewTop>=placement.dockBottom-2,'Global ratio controls must sit above Live Preview.');
     assert.ok(await dock.isVisible(),'Global ratio control must remain visible in the editor.');
+    await ratio.selectOption('9:16');
+    await page.waitForFunction(()=>document.getElementById('trozalGlobalPreviewRatio')?.value==='9:16');
     await page.waitForSelector('#trozalCanvas3DOpen',{timeout:15000});
     await page.locator('#trozalCanvas3DOpen').click();
     await page.waitForSelector('#trozal3DViewport',{timeout:10000});
