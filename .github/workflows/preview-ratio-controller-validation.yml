@@ -1,0 +1,51 @@
+name: Preview Ratio Controller Validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'js-motion-engine.js'
+      - 'trozal-image-to-code-video.js'
+      - 'canvas-3d-studio.js'
+      - 'tests/preview-ratio-all-modes.browser.cjs'
+      - '.github/workflows/preview-ratio-controller-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install focused browser test runtime
+        run: |
+          npm install --no-save playwright jszip
+          npx playwright install --with-deps chromium
+      - name: Start local application server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/preview-ratio-server.log 2>&1 &
+          echo $! > /tmp/preview-ratio-server.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/index.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/preview-ratio-server.log
+          exit 1
+      - name: Validate shared ratio controller across all Browser modes
+        run: |
+          set -euo pipefail
+          node --check js-motion-engine.js
+          node --check trozal-image-to-code-video.js
+          node --check canvas-3d-studio.js
+          node --check tests/preview-ratio-all-modes.browser.cjs
+          node tests/preview-ratio-all-modes.browser.cjs
+      - name: Stop local application server
+        if: always()
+        run: if [ -f /tmp/preview-ratio-server.pid ]; then kill "$(cat /tmp/preview-ratio-server.pid)" || true; fi
