@@ -71,7 +71,9 @@ const { chromium } = require('playwright');
     await page.locator('#itcvRatio').selectOption('3:4');
     await page.waitForFunction(()=>document.getElementById('trozalGlobalPreviewRatio')?.value==='3:4'&&Math.abs((()=>{const r=document.getElementById('itcvPreview').getBoundingClientRect();return r.width/r.height;})()-3/4)<.04);
     await page.evaluate(()=>window.TROZAL_PREVIEW_RATIO_CONTROLLER.set('2.39:1'));
-    await page.waitForFunction(()=>document.getElementById('itcvRatio')?.value==='2.39:1'&&Math.abs((()=>{const r=document.getElementById('itcvPreview').getBoundingClientRect();return r.width/r.height;})()-2.39)<.06);
+    await page.waitForFunction(()=>document.getElementById('itcvRatio')?.value==='2.39:1');
+    const mode5WideRatio=await page.locator('#itcvPreview').evaluate(el=>{const r=el.getBoundingClientRect();return{ratio:r.width/Math.max(1,r.height),width:r.width,height:r.height,styleWidth:el.style.width,styleHeight:el.style.height};});
+    assert.ok(Math.abs(mode5WideRatio.ratio-2.39)<.06,'Mode 5 iframe must physically adopt the global wide ratio; actual='+JSON.stringify(mode5WideRatio));
     await page.locator('#itcvBack').click();
     await page.waitForFunction(()=>document.querySelector('.app')?.style.display!=='none');
 
