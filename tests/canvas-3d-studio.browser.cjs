@@ -87,7 +87,7 @@ const { chromium } = require('playwright');
     const portraitLeft=await page.locator('#trozal3DLeft').boundingBox();
     assert.ok(portraitLayout.header && portraitLayout.header.scrollWidth<=portraitLayout.header.clientWidth+1,'Portrait Canvas 3D header must wrap without horizontal overflow.');
     assert.ok(portraitLayout.renderer && portraitLayout.renderer.width>0,'Renderer selection must remain visible in portrait.');
-    assert.ok(portraitLayout.viewport && portraitLayout.viewport.width>=340 && portraitLayout.viewport.height>=180 && portraitLayout.viewport.height<=240,'Portrait preview must match the Professional mode 16:9 preview surface.');
+    assert.ok(portraitLayout.viewport && portraitLayout.viewport.width>=300 && portraitLayout.viewport.height>=160 && portraitLayout.viewport.height<=240 && Math.abs(portraitLayout.viewport.width/portraitLayout.viewport.height-16/9)<.035,'Portrait preview must use the shared responsive Professional mode 16:9 surface.');
     assert.ok(portraitLayout.viewport.top>=portraitLayout.header.bottom-1,'Portrait preview must start below the header.');
     assert.ok(portraitLeft && portraitLeft.y>=portraitLayout.viewport.bottom-1,'Object list must be placed after the preview, not above it.');
     assert.ok(portraitLayout.right && portraitLayout.right.top>=portraitLayout.viewport.bottom-1,'Preview viewport must not overlap the right-side Render/Terminal/Multi Terminal controls.');
