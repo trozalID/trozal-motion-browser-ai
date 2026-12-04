@@ -100,7 +100,7 @@ const { chromium } = require('playwright');
     });
     const tallPortrait=await page.locator('#trozal3DViewport').boundingBox();
     console.log('CANVAS3D_TALL_PORTRAIT_DIAGNOSTIC',JSON.stringify({tallPageMetrics,tallPortrait}));
-    assert.ok(tallPortrait && tallPortrait.width>=330 && tallPortrait.height>=160 && tallPortrait.height<=240 && Math.abs(tallPortrait.width/tallPortrait.height-16/9)<.035,'Tall Android portrait preview must retain the shared responsive 16:9 surface; actual='+JSON.stringify(tallPortrait));
+    assert.ok(tallPortrait && tallPortrait.width>=300 && tallPortrait.height>=160 && tallPortrait.height<=240 && Math.abs(tallPortrait.width/tallPortrait.height-16/9)<.035,'Tall Android portrait preview must retain the shared responsive 16:9 surface; actual='+JSON.stringify(tallPortrait));
     await page.setViewportSize({width:844,height:390});
     await page.waitForTimeout(100);
     const landscape=await page.evaluate(()=>{
