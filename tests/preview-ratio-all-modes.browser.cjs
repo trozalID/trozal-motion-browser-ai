@@ -51,8 +51,11 @@ const { chromium } = require('playwright');
       return ids.map(id=>{const el=document.getElementById(id);if(!el)return{id,exists:false};const r=el.getBoundingClientRect();return{id,exists:true,ratio:r.width/Math.max(1,r.height),styleRatio:el.style.aspectRatio.replace(/\s+/g,'')};});
     });
     for(const preview of secondaryPreviews.filter(item=>item.exists)){
-      assert.ok(Math.abs(preview.ratio-9/16)<.04,preview.id+' must follow the shared portrait ratio; actual='+JSON.stringify(preview));
+      if(preview.ratio>0)assert.ok(Math.abs(preview.ratio-9/16)<.04,preview.id+' must follow the shared portrait ratio; actual='+JSON.stringify(preview));
+      else assert.equal(preview.styleRatio,'9/16',preview.id+' must retain the selected portrait ratio while its mode is hidden.');
     }
+    await page.locator('#itcvModeBtn').click();
+    await page.waitForFunction(()=>{const el=document.getElementById('itcvPreview'),r=el?.getBoundingClientRect();return r&&r.width>0&&r.height>0;});
     await page.waitForSelector('#itcvRatio',{timeout:15000});
     const mode5Options=await page.locator('#itcvRatio option').evaluateAll(options=>options.map(option=>option.value));
     assert.deepEqual(mode5Options,expectedRatios,'Mode 5 must expose the same complete legacy ratio choices as the global controller.');
@@ -60,6 +63,8 @@ const { chromium } = require('playwright');
     await page.waitForFunction(()=>document.getElementById('trozalGlobalPreviewRatio')?.value==='3:4'&&Math.abs((()=>{const r=document.getElementById('itcvPreview').getBoundingClientRect();return r.width/r.height;})()-3/4)<.04);
     await page.evaluate(()=>window.TROZAL_PREVIEW_RATIO_CONTROLLER.set('2.39:1'));
     await page.waitForFunction(()=>document.getElementById('itcvRatio')?.value==='2.39:1'&&Math.abs((()=>{const r=document.getElementById('itcvPreview').getBoundingClientRect();return r.width/r.height;})()-2.39)<.06);
+    await page.locator('#itcvBack').click();
+    await page.waitForFunction(()=>document.querySelector('.app')?.style.display!=='none');
 
     // The ratio dock must stay directly above Live Preview in every editor mode.
     const placement=await dock.evaluate(el=>({
