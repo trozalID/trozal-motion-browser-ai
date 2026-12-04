@@ -6256,7 +6256,18 @@ window.TROZAL_PREVIEW_RATIO_CONTROLLER=Object.freeze({
 });
 function apply(syncCanvas3D=false){const [w,h]=ratio(),r=w/h,label=select.value==='custom'?w+':'+h:select.value;
 dockAbovePreview();
-const mode3Ratio=$('trozalJsPreviewRatio');if(mode3Ratio&&mode3Ratio.value!==select.value&&Array.from(mode3Ratio.options).some(option=>option.value===select.value)){mode3Ratio.value=select.value;mode3Ratio.dispatchEvent(new Event('change',{bubbles:true}));}
+const mode3Ratio=$('trozalJsPreviewRatio'),mode3Width=$('trozalJsPreviewRatioWidth'),mode3Height=$('trozalJsPreviewRatioHeight');
+if(mode3Ratio&&Array.from(mode3Ratio.options).some(option=>option.value===select.value)){
+ let mode3NeedsSync=mode3Ratio.value!==select.value;
+ if(select.value==='custom'&&mode3Width&&mode3Height&&(Number(mode3Width.value)!==w||Number(mode3Height.value)!==h)){mode3Width.value=String(w);mode3Height.value=String(h);mode3NeedsSync=true;}
+ if(mode3NeedsSync){mode3Ratio.value=select.value;mode3Ratio.dispatchEvent(new Event('change',{bubbles:true}));}
+}
+const mode5Ratio=$('itcvRatio'),mode5Width=$('itcvRatioWidth'),mode5Height=$('itcvRatioHeight');
+if(mode5Ratio&&Array.from(mode5Ratio.options).some(option=>option.value===select.value)){
+ let mode5NeedsSync=mode5Ratio.value!==select.value;
+ if(select.value==='custom'&&mode5Width&&mode5Height&&(Number(mode5Width.value)!==w||Number(mode5Height.value)!==h)){mode5Width.value=String(w);mode5Height.value=String(h);mode5NeedsSync=true;}
+ if(mode5NeedsSync){mode5Ratio.value=select.value;mode5Ratio.dispatchEvent(new Event('change',{bubbles:true}));}
+}
 custom.hidden=select.value!=='custom';
 const stage=$('stage');
 if(stage){stage.classList.add('trozal-ratio-active');const host=stage.parentElement;if(host){host.style.display='flex';host.style.justifyContent='center';host.style.alignItems='center';}
