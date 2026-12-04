@@ -12,6 +12,11 @@ const { chromium } = require('playwright');
     const dock=page.locator('#trozalGlobalRatioDock');
     await dock.waitFor({state:'visible'});
     const ratio=page.locator('#trozalGlobalPreviewRatio');
+    const expectedRatios=['16:9','9:16','1:1','4:5','3:4','2:3','1:2','3:2','4:3','5:4','5:3','16:10','18.7:9','9:19','9:19.5','9:20','2:1','21:9','2.35:1','2.39:1','32:9','custom'];
+    const ratioOptions=await ratio.locator('option').evaluateAll(options=>options.map(option=>option.value));
+    assert.deepEqual(ratioOptions,expectedRatios,'The full legacy ratio preset list and Custom option must remain available.');
+    const controllerReady=await page.evaluate(()=>Boolean(window.TROZAL_PREVIEW_RATIO_CONTROLLER&&typeof window.TROZAL_PREVIEW_RATIO_CONTROLLER.register==='function'&&typeof window.TROZAL_PREVIEW_RATIO_CONTROLLER.refresh==='function'));
+    assert.ok(controllerReady,'Every Browser mode must use the shared Preview Ratio Controller API.');
     await ratio.selectOption('9:16');
     // CSSOM canonicalizes aspect-ratio serialization with optional spaces.
     // Compare normalized values rather than relying on browser-specific formatting.
@@ -41,6 +46,13 @@ const { chromium } = require('playwright');
     }
     const stageRatio=await page.locator('#stage').evaluate(el=>el.style.aspectRatio.replace(/\s+/g,''));
     assert.equal(stageRatio,'9/16','Main preview must adopt portrait ratio.');
+    const secondaryPreviews=await page.evaluate(()=>{
+      const ids=['itcvPreview','visualMotionPreview'];
+      return ids.map(id=>{const el=document.getElementById(id);if(!el)return{id,exists:false};const r=el.getBoundingClientRect();return{id,exists:true,ratio:r.width/Math.max(1,r.height),styleRatio:el.style.aspectRatio.replace(/\\s+/g,'')};});
+    });
+    for(const preview of secondaryPreviews.filter(item=>item.exists)){
+      assert.ok(Math.abs(preview.ratio-9/16)<.04,preview.id+' must follow the shared portrait ratio; actual='+JSON.stringify(preview));
+    }
 
     // The ratio dock must stay directly above Live Preview in every editor mode.
     const placement=await dock.evaluate(el=>({
