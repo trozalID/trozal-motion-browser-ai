@@ -18,7 +18,7 @@ assert.match(dock, /document\.createElement\('details'\)/, 'each discovered pane
 assert.match(dock, /item\.appendChild\(panel\);\s*list\.appendChild\(item\)/, 'panels are independently wrapped');
 assert.doesNotMatch(dock, /data-ted-group|ted-groups|ted-group-body/, 'no grouped Engine/TC3D accordions');
 assert.doesNotMatch(dock, /details\.ted-stage\[open\]|other\.open=false/, 'opening one panel does not close another');
-assert.match(dock, /phase\\s\*16|phase16|engine.\?phase/i, 'Engine Phase headings are recognized');
+assert.match(dock, /phase16|engine.?phase/i, 'Engine Phase headings are recognized');
 assert.match(dock, /tc3d|stage.\?2/i, 'TC3D Stage headings are recognized');
 assert.match(dock, /observe\(left,\{childList:true,subtree:true\}\)/);
 assert.match(dock, /observe\(right,\{childList:true,subtree:true\}\)/);
