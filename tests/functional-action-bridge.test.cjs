@@ -2,6 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const bridge=require('../canvas-3d-functional-action-bridge.js');
+const phase17=require('../canvas-3d-engine-phase16-17-advanced-character-motion.js');
 
 test('resolves expressive feature names to actual humanoid rig bone ids',()=>{
  const rig=[{id:'pelvis'},{id:'spine'},{id:'head'},{id:'upperArmL'},{id:'forearmL'},{id:'upperArmR'},{id:'forearmR'},{id:'lowerLegL'}];
@@ -10,6 +11,14 @@ test('resolves expressive feature names to actual humanoid rig bone ids',()=>{
  assert.equal(bridge.resolveBoneTarget('leftHand',rig),null);
  assert.equal(bridge.resolveBoneTarget('chest',rig),'spine');
  assert.equal(bridge.resolveBoneTarget('leftLowerLeg',rig),'lowerLegL');
+});
+
+
+test('Phase 16.17 reads rig bone ids and creates retargetable expressive transforms',()=>{
+ const engine=phase17.createCharacterMotion({rig:{bones:[{id:'head'},{id:'spine'},{id:'forearmL'},{id:'forearmR'}]}});
+ const result=engine.evaluate({leftGesture:'wave',rightGesture:'open',headTilt:.1},.5);
+ assert.deepEqual(Object.keys(result.bones),['head','chest','leftForearm','rightForearm']);
+ assert.deepEqual(result.diagnostics.unknownRigBones,[]);
 });
 
 test('converts Euler angles to a normalized quaternion',()=>{
