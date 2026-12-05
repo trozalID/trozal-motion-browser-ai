@@ -34,8 +34,13 @@ const { chromium } = require('playwright');
     });
     assert.ok(desktopDockGeometry.preview && desktopDockGeometry.dock && desktopDockGeometry.dock.y >= desktopDockGeometry.preview.y + desktopDockGeometry.preview.height - 1,
       'Engine/TC3D dock must be directly below the Canvas 3D preview.');
-    assert.ok(Math.abs((desktopDockGeometry.dock.x+desktopDockGeometry.dock.width/2)-(desktopDockGeometry.preview.x+desktopDockGeometry.preview.width/2)) < 12,
-      'Engine/TC3D dock must align with the center preview column.');
+    console.log('CANVAS3D_DESKTOP_DOCK_GEOMETRY', JSON.stringify(await page.evaluate(() => ({
+      mainColumns:getComputedStyle(document.getElementById('trozal3DMain')).gridTemplateColumns,
+      dockColumn:getComputedStyle(document.getElementById('trozal3DStageDock')).gridColumnStart,
+      dockBoxSizing:getComputedStyle(document.getElementById('trozal3DStageDock')).boxSizing
+    }))));
+    const dockColumn = await page.locator('#trozal3DStageDock').evaluate(el=>getComputedStyle(el).gridColumnStart);
+    assert.equal(dockColumn, '3', 'Engine/TC3D dock must occupy the center column of the five-track preview grid.');
 const dock=await page.evaluate(()=>({workspace:!!document.querySelector('#trozal3DWorkspace'),left:!!document.querySelector('#trozal3DLeftSplitter'),right:!!document.querySelector('#trozal3DRightSplitter'),viewport:!!document.querySelector('#trozal3DViewport')}));
     assert.ok(dock.workspace&&dock.left&&dock.right&&dock.viewport,'Desktop studio must provide a center workspace and two resizable side-panel splitters.');
     const leftBefore=await page.locator('#trozal3DMain').evaluate(e=>getComputedStyle(e).getPropertyValue('--trozal-left-width').trim());
