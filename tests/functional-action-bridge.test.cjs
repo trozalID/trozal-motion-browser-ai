@@ -6,7 +6,8 @@ const bridge=require('../canvas-3d-functional-action-bridge.js');
 test('resolves expressive feature names to actual humanoid rig bone ids',()=>{
  const rig=[{id:'pelvis'},{id:'spine'},{id:'head'},{id:'upperArmL'},{id:'forearmL'},{id:'upperArmR'},{id:'forearmR'},{id:'lowerLegL'}];
  assert.equal(bridge.resolveBoneTarget('leftUpperArm',rig),'upperArmL');
- assert.equal(bridge.resolveBoneTarget('leftHand',rig),'forearmL');
+ assert.equal(bridge.resolveBoneTarget('leftForearm',rig),'forearmL');
+ assert.equal(bridge.resolveBoneTarget('leftHand',rig),null);
  assert.equal(bridge.resolveBoneTarget('chest',rig),'spine');
  assert.equal(bridge.resolveBoneTarget('leftLowerLeg',rig),'lowerLegL');
 });
@@ -28,8 +29,8 @@ test('samples keyframes deterministically and interpolates vectors',()=>{
 test('maps Phase 16.17 expressive poses to the live rig and publishes them',()=>{
  const bones=[{id:'head'},{id:'forearmL'}],pose={head:{translation:[0,0,0],rotation:[0,0,0,1]},forearmL:{translation:[0,0,0],rotation:[0,0,0,1]}};
  const calls=[];const workspace={getState:()=>({rig:{bones}}),updateBoneTransform:(id,patch)=>{pose[id]={...pose[id],...patch};calls.push([id,patch]);},getPoseOverrides:()=>JSON.parse(JSON.stringify(pose))};
- let published=null;const result=bridge.applyBonePoseToWorkspace({head:[0,0,.2],leftHand:[0,0,.4]},workspace,{setPhase16RigPose:(id,p)=>{published={id,p};}},'demo');
- assert.deepEqual(result.applied,['head','forearmL']);assert.deepEqual(result.missing,[]);assert.equal(calls.length,2);assert.equal(published.id,'demo');assert.deepEqual(published.p,pose);
+ let published=null;const result=bridge.applyBonePoseToWorkspace({head:[0,0,.2],leftForearm:[0,0,.4],leftHand:[0,0,.1]},workspace,{setPhase16RigPose:(id,p)=>{published={id,p};}},'demo');
+ assert.deepEqual(result.applied,['head','forearmL']);assert.deepEqual(result.missing,['leftHand']);assert.equal(calls.length,2);assert.equal(published.id,'demo');assert.deepEqual(published.p,pose);
 });
 
 test('applies reconstructed clip keyframes to a bone transform',()=>{
