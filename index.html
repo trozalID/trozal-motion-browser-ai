@@ -6490,8 +6490,14 @@ function install(){
  const style=document.createElement('style');
  style.id='trozal-engine-tc3d-dock-style';
  style.textContent=`
- #trozal3DMain{grid-template-rows:minmax(0,1fr) auto!important;align-content:stretch}
- #trozal3DStageDock{grid-column:2!important;grid-row:2!important;align-self:stretch;min-width:0;width:100%;max-width:100%;max-height:34vh;margin:0;padding:9px;border:1px solid #34516a;border-radius:9px;background:#101d2b;color:#e9f5ff;overflow:auto;position:relative;z-index:20;pointer-events:auto}
+ #trozal3DMain{grid-template-rows:minmax(220px,1fr) auto minmax(100px,.32fr)!important;align-content:stretch;overflow:auto!important}
+ #trozal3DStageDock{grid-column:3!important;grid-row:2!important;align-self:stretch;min-width:0;width:100%;max-width:100%;max-height:34vh;margin:0;padding:9px;border:1px solid #34516a;border-radius:9px;background:#101d2b;color:#e9f5ff;overflow:auto;position:relative;z-index:20;pointer-events:auto}
+ #trozal3DLeft{grid-column:1!important;grid-row:1/4!important}
+ #trozal3DLeftSplitter{grid-column:2!important;grid-row:1/4!important}
+ #trozal3DViewport{grid-column:3!important;grid-row:1!important}
+ #trozal3DWorkspace{grid-column:3!important;grid-row:3!important;min-height:100px}
+ #trozal3DRightSplitter{grid-column:4!important;grid-row:1/4!important}
+ #trozal3DRight{grid-column:5!important;grid-row:1/4!important}
  #trozal3DStageDock .ted-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
  #trozal3DStageDock .ted-head strong{font-size:12px;color:#aeeeff;letter-spacing:.04em}
  #trozal3DStageDock .ted-head small{font-size:10px;color:#9db8ca}
@@ -6506,10 +6512,11 @@ function install(){
  #trozal3DStageDock .ted-stage pre{max-width:100%;overflow:auto}
  @media(max-width:650px){
   #trozal3DMain{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto!important;overflow:auto}
-  #trozal3DMain>#trozal3DLeft{grid-column:1!important;grid-row:1!important;max-height:190px;overflow:auto}
-  #trozal3DMain>#trozal3DViewport{grid-column:1!important;grid-row:2!important}
-  #trozal3DStageDock{grid-column:1!important;grid-row:3!important;max-height:34vh}
-  #trozal3DMain>#trozal3DRight{grid-column:1!important;grid-row:4!important;display:block;max-height:none;overflow:visible}
+  #trozal3DMain>#trozal3DViewport{grid-column:1!important;grid-row:1!important}
+  #trozal3DStageDock{grid-column:1!important;grid-row:2!important;max-height:34vh}
+  #trozal3DWorkspace{grid-column:1!important;grid-row:3!important;min-height:170px}
+  #trozal3DMain>#trozal3DLeft{grid-column:1!important;grid-row:4!important;max-height:190px;overflow:auto}
+  #trozal3DMain>#trozal3DRight{grid-column:1!important;grid-row:5!important;display:block;max-height:none;overflow:visible}
   #trozal3DStageDock .ted-panels{grid-template-columns:1fr}
  }
  `;
