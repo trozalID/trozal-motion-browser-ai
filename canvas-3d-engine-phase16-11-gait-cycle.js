@@ -5,7 +5,7 @@ const finite=(v,n)=>{const x=Number(v);if(!Number.isFinite(x))throw Error(n+' mu
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const wrap=v=>((v%1)+1)%1;
 function createGaitController(options={}){
- const cycle=finite(options.cycleDuration??1.2,'cycleDuration'),stance=finite(options.stanceRatio??.62,'stanceRatio'),stride=finite(options.strideLength??.8,'strideLength'),ground=finite(options.groundHeight??0,'groundHeight');
+ let cycle=finite(options.cycleDuration??1.2,'cycleDuration'),stance=finite(options.stanceRatio??.62,'stanceRatio'),stride=finite(options.strideLength??.8,'strideLength'),ground=finite(options.groundHeight??0,'groundHeight');
  if(cycle<=0||stride<=0)throw Error('Cycle duration and stride length must be greater than zero');
  if(stance<.1||stance>.9)throw Error('Stance ratio must be between 0.1 and 0.9');
  let time=0,speed=finite(options.speed??1,'speed'),enabled=true,previous={left:null,right:null};
@@ -37,7 +37,8 @@ function createGaitController(options={}){
  }
  function setSpeed(value){const v=finite(value,'speed');if(v<0||v>4)throw Error('Speed must be between 0 and 4');speed=v;return speed;}
  function seek(value){time=finite(value,'time');if(time<0)throw Error('Time must not be negative');const state=sample();if(contact){for(const side of ['left','right']){if(state.sides[side].contact)contact.plant(side,[state.sides[side].foot.x,ground,0]);else contact.release(side);}}return state;}
- return Object.freeze({update,sample,setSpeed,seek,setEnabled(value){enabled=!!value;return enabled;},reset(){time=0;previous={left:null,right:null};if(contact){contact.release('left');contact.release('right');}return sample();},getState(){return sample();}});
+ function configure(next={}){const c=finite(next.cycleDuration??cycle,'cycleDuration'),s=finite(next.stanceRatio??stance,'stanceRatio'),l=finite(next.strideLength??stride,'strideLength'),g=finite(next.groundHeight??ground,'groundHeight');if(c<=0||l<=0||s<.1||s>.9)throw Error('Invalid gait controller configuration');cycle=c;stance=s;stride=l;ground=g;if(next.speed!==undefined)setSpeed(next.speed);return sample();}
+ return Object.freeze({update,sample,setSpeed,seek,configure,setEnabled(value){enabled=!!value;return enabled;},reset(){time=0;previous={left:null,right:null};if(contact){contact.release('left');contact.release('right');}return sample();},getState(){return sample();}});
 }
 function mountPanel(){
  if(typeof document==='undefined')return false;
@@ -46,8 +47,8 @@ function mountPanel(){
  panel.style.cssText='margin-top:12px;padding:11px;border:1px solid #4f9bd8;border-radius:10px;background:linear-gradient(150deg,#123451,#17283c);color:#e5f4ff;box-shadow:inset 0 0 0 1px #a8d9ff22';
  panel.innerHTML='<h3 style="margin:0 0 6px;color:#a8d9ff;font-size:11px;letter-spacing:.08em">PHASE 16.11 · GAIT CYCLE</h3><p style="margin:0 0 9px;color:#b9d8f0;font-size:10px">Alternating stance/swing phases · stride timing · contact diagnostics</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:7px"><label style="font-size:10px">Speed<input id="trozal3DGaitSpeed" type="number" min="0" max="4" step=".1" value="1" style="display:block;width:100%;margin-top:4px;padding:6px;background:#10263a;color:#fff;border:1px solid #477ca6;border-radius:5px"></label><label style="font-size:10px">Stance ratio<input id="trozal3DGaitStance" type="number" min=".1" max=".9" step=".01" value=".62" style="display:block;width:100%;margin-top:4px;padding:6px;background:#10263a;color:#fff;border:1px solid #477ca6;border-radius:5px"></label></div><div style="display:flex;gap:5px;margin-top:8px"><button type="button" id="trozal3DGaitPreview" style="background:#246da1;border-color:#69b7ef;color:white">Preview cycle</button><button type="button" id="trozal3DGaitReset">Reset</button></div><pre id="trozal3DGaitStatus" role="status" aria-live="polite" style="white-space:pre-wrap;margin:8px 0 0;padding:8px;border:1px solid #315d7e;border-radius:6px;background:#0e1f30;color:#cceaff;font:10px/1.5 ui-monospace,monospace">Ready · left/right contacts alternate</pre>';
  host.appendChild(panel);
- let gait=createGaitController();const status=panel.querySelector('#trozal3DGaitStatus');
- panel.querySelector('#trozal3DGaitPreview').addEventListener('click',()=>{try{gait=createGaitController({speed:Number(panel.querySelector('#trozal3DGaitSpeed').value),stanceRatio:Number(panel.querySelector('#trozal3DGaitStance').value)});const s=gait.update(.3);status.textContent='Cycle phase: '+s.cyclePhase.toFixed(3)+'\nLeft: '+(s.sides.left.contact?'STANCE':'SWING')+' · '+s.sides.left.phase.toFixed(3)+'\nRight: '+(s.sides.right.contact?'STANCE':'SWING')+' · '+s.sides.right.phase.toFixed(3)+'\nEvents: '+(s.events.map(e=>e.side+' '+e.type).join(', ')||'none');}catch(e){status.textContent='Gait error: '+e.message;}});
+ let gait=createGaitController();if(typeof window!=='undefined')window.TROZAL_ENGINE_PHASE16_11_ACTIVE=gait;const status=panel.querySelector('#trozal3DGaitStatus');
+ panel.querySelector('#trozal3DGaitPreview').addEventListener('click',()=>{try{gait=createGaitController({speed:Number(panel.querySelector('#trozal3DGaitSpeed').value),stanceRatio:Number(panel.querySelector('#trozal3DGaitStance').value)});if(typeof window!=='undefined')window.TROZAL_ENGINE_PHASE16_11_ACTIVE=gait;const s=gait.update(.3);status.textContent='Cycle phase: '+s.cyclePhase.toFixed(3)+'\nLeft: '+(s.sides.left.contact?'STANCE':'SWING')+' · '+s.sides.left.phase.toFixed(3)+'\nRight: '+(s.sides.right.contact?'STANCE':'SWING')+' · '+s.sides.right.phase.toFixed(3)+'\nEvents: '+(s.events.map(e=>e.side+' '+e.type).join(', ')||'none');}catch(e){status.textContent='Gait error: '+e.message;}});
  panel.querySelector('#trozal3DGaitReset').addEventListener('click',()=>{gait.reset();status.textContent='Reset · left/right contacts released';});
  return true;
 }
