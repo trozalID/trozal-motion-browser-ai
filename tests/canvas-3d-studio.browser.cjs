@@ -19,7 +19,16 @@ const { chromium } = require('playwright');
     await page.waitForSelector('#trozalCanvas3DOpen',{timeout:15000});
     await page.locator('#trozalCanvas3DOpen').click();
     await page.waitForSelector('#trozal3DCanvas',{timeout:10000});
-    const dock=await page.evaluate(()=>({workspace:!!document.querySelector('#trozal3DWorkspace'),left:!!document.querySelector('#trozal3DLeftSplitter'),right:!!document.querySelector('#trozal3DRightSplitter'),viewport:!!document.querySelector('#trozal3DViewport')}));
+    
+    await page.waitForFunction(() => {
+      const expected = ['16.15','16.16','16.17','16.18','16.19','16.20','16.21','16.22','16.23','16.24','Stage 21','Stage 22','Stage 23','Stage 24','Stage 25','Stage 26','Stage 27','Stage 28','Stage 29'];
+      const panels = [...document.querySelectorAll('#trozal3DStageDock .ted-stage[data-ted-stage="1"]')];
+      const labels = panels.map(item => (item.querySelector('.panel h3')?.textContent || item.querySelector('summary')?.textContent || '').trim());
+      return expected.every(label => labels.some(title => title.includes(label)));
+    }, null, {timeout:15000});
+    const canvas3DFeaturePanels = await page.evaluate(() => [...document.querySelectorAll('#trozal3DStageDock .ted-stage[data-ted-stage="1"]')].map(item => (item.querySelector('.panel h3')?.textContent || item.querySelector('summary')?.textContent || '').trim()));
+    assert.ok(canvas3DFeaturePanels.length >= 19, 'Canvas 3D must show 19 independent feature panels for Engine Phase 16.15–16.24 and TC3D Stage 21–29.');
+const dock=await page.evaluate(()=>({workspace:!!document.querySelector('#trozal3DWorkspace'),left:!!document.querySelector('#trozal3DLeftSplitter'),right:!!document.querySelector('#trozal3DRightSplitter'),viewport:!!document.querySelector('#trozal3DViewport')}));
     assert.ok(dock.workspace&&dock.left&&dock.right&&dock.viewport,'Desktop studio must provide a center workspace and two resizable side-panel splitters.');
     const leftBefore=await page.locator('#trozal3DMain').evaluate(e=>getComputedStyle(e).getPropertyValue('--trozal-left-width').trim());
     const leftBar=await page.locator('#trozal3DLeftSplitter').boundingBox();
