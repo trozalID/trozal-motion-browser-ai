@@ -22,7 +22,8 @@ assert.match(dock, /phase16|engine.?phase/i, 'Engine Phase headings are recogniz
 assert.match(dock, /tc3d|stage.\?2/i, 'TC3D Stage headings are recognized');
 assert.match(dock, /observe\(left,\{childList:true,subtree:true\}\)/);
 assert.match(dock, /observe\(right,\{childList:true,subtree:true\}\)/);
-assert.match(dock, /DOMContentLoaded/);
+assert.match(dock, /observe\(host,\{childList:true,subtree:true\}\)/, 'dock observes directly mounted module panels');
+assert.match(dock, /boot\(\);/, 'dock exists before deferred feature modules run');
 assert.match(dock, /new MutationObserver/);
 for (const slot of ['engine-16-25', 'engine-16-26', 'tc3d-stage-31']) {
  assert.ok(dock.includes('data-ted-placeholder="' + slot + '"'), slot + ' individual placeholder exists');
@@ -37,6 +38,7 @@ const expected = [
  'canvas-3d-engine-phase16-21-complex-motion-graph.js',
  'canvas-3d-engine-phase16-22-live-runtime.js',
  'canvas-3d-engine-phase16-23-adaptive-motion.js',
+ 'canvas-3d-engine-phase16-24-full-body-constraints.js',
  'tc3d-stage21-renderer-interchange.js',
  'tc3d-stage22-universal-import.js',
  'tc3d-stage23-animation-validation-recovery.js',
@@ -47,5 +49,9 @@ const expected = [
  'tc3d-stage28-motion-graph-runtime.js',
  'tc3d-stage29-animation-portability.js'
 ];
-for (const asset of expected) assert.ok(html.includes(asset), 'index loads ' + asset);
+for (const asset of expected) {
+ assert.ok(html.includes(asset), 'index loads ' + asset);
+ const source = fs.readFileSync(asset, 'utf8');
+ assert.match(source, /mountPanel|trozal3DStageDock/, asset + ' provides a Canvas 3D panel mount');
+}
 console.log('Independent Engine/TC3D panels below preview: PASS');
