@@ -287,7 +287,35 @@ function makeSplitter(id,label){const el=document.createElement('div');el.id=id;
 const leftSplitter=makeSplitter('trozal3DLeftSplitter','Resize scene outliner'),rightSplitter=makeSplitter('trozal3DRightSplitter','Resize object inspector');
 left?.insertAdjacentElement('afterend',leftSplitter);right?.insertAdjacentElement('beforebegin',rightSplitter);
 const setWidth=(side,value)=>{const min=side==='left'?150:190,max=side==='left'?480:520,width=Math.max(min,Math.min(max,value));main.style.setProperty(side==='left'?'--trozal-left-width':'--trozal-right-width',width+'px');};
-function wireSplitter(el,side){let x=0,w=0;const getWidth=()=>parseFloat(getComputedStyle(main).getPropertyValue(side==='left'?'--trozal-left-width':'--trozal-right-width'))||(side==='left'?250:285);el.addEventListener('pointerdown',e=>{if(innerWidth<=650)return;x=e.clientX;w=getWidth();el.classList.add('dragging');el.setPointerCapture?.(e.pointerId);e.preventDefault();});el.addEventListener('pointermove',e=>{if(el.classList.contains('dragging'))setWidth(side,w+(side==='left'?1:-1)*(e.clientX-x));});const stop=()=>el.classList.remove('dragging');el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);el.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();setWidth(side,getWidth()+(e.key==='ArrowRight'?12:-12)*(side==='left'?1:-1));});}
+function wireSplitter(el,side){
+ let x=0,w=0,dragging=false,activePointer=null;
+ const getWidth=()=>parseFloat(getComputedStyle(main).getPropertyValue(side==='left'?'--trozal-left-width':'--trozal-right-width'))||(side==='left'?250:285);
+ const begin=e=>{
+  if(innerWidth<=650)return;
+  dragging=true;activePointer=Number.isFinite(e.pointerId)?e.pointerId:null;x=e.clientX;w=getWidth();
+  el.classList.add('dragging');el.style.zIndex='1000';el.style.pointerEvents='auto';
+  if(activePointer!==null&&typeof el.setPointerCapture==='function'){try{el.setPointerCapture(activePointer);}catch(_){}}
+  e.preventDefault();
+ };
+ const move=e=>{
+  if(!dragging)return;
+  if(activePointer!==null&&e.type.startsWith('pointer')&&e.pointerId!==activePointer)return;
+  setWidth(side,w+(side==='left'?1:-1)*(e.clientX-x));
+ };
+ const stop=e=>{
+  if(!dragging)return;
+  if(activePointer!==null&&e?.pointerId!==undefined&&e.pointerId!==activePointer)return;
+  dragging=false;activePointer=null;el.classList.remove('dragging');
+ };
+ el.addEventListener('pointerdown',begin);
+ el.addEventListener('mousedown',begin);
+ document.addEventListener('pointermove',move,true);
+ document.addEventListener('mousemove',move,true);
+ document.addEventListener('pointerup',stop,true);
+ document.addEventListener('pointercancel',stop,true);
+ document.addEventListener('mouseup',stop,true);
+ el.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();setWidth(side,getWidth()+(e.key==='ArrowRight'?12:-12)*(side==='left'?1:-1));});
+}
 wireSplitter(leftSplitter,'left');wireSplitter(rightSplitter,'right');
 const content=workspace.querySelector('#trozal3DWorkspaceContent');
 function showTab(tab){workspace.querySelectorAll('[data-workspace-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.workspaceTab===tab)));if(tab==='assets'){content.innerHTML='<div class="workspace-grid"><div class="workspace-card"><strong>Primitive Meshes</strong><span class="workspace-muted">Add editable geometry</span><p><button data-add-primitive="cube">＋ Cube</button> <button data-add-primitive="sphere">＋ Sphere</button></p><p><button data-add-primitive="torus">＋ Torus</button> <button data-add-primitive="cylinder">＋ Cylinder</button></p><p><button data-add-primitive="cone">＋ Cone</button> <button data-add-primitive="plane">＋ Plane</button></p></div><div class="workspace-card"><strong>Scene Objects</strong><span class="workspace-muted">Objects in the active scene are listed in Scene Outliner.</span></div><div class="workspace-card"><strong>Import Assets</strong><span class="workspace-muted">Use Import Scene JSON or GLB/glTF in the top toolbar.</span></div></div>';}else if(tab==='animation'){content.innerHTML='<div class="workspace-grid"><div class="workspace-card"><strong>Animation Timeline</strong><span class="workspace-muted">Master timeline is docked at the bottom. Set duration, FPS, playhead and playback there.</span></div><div class="workspace-card"><strong>Keyframe Tracks</strong><span class="workspace-muted">Object motion tracks and skeletal clips are managed by the timeline and Object Inspector.</span></div><div class="workspace-card"><strong>Playback</strong><span class="workspace-muted">Use Play / Pause / Stop below. Preview updates while the playhead moves.</span></div></div>';}else{const vp=overlay.querySelector('#trozal3DViewport');content.innerHTML='<div class="workspace-grid"><div class="workspace-card"><strong>Renderer</strong><span>'+(overlay.querySelector('#trozal3DRenderer')?.value||'Auto')+'</span></div><div class="workspace-card"><strong>Viewport</strong><span>'+Math.round(vp?.clientWidth||0)+' × '+Math.round(vp?.clientHeight||0)+' px</span></div><div class="workspace-card"><strong>Runtime</strong><span class="workspace-muted">Browser-local Canvas 3D diagnostics.</span></div></div>';}}
