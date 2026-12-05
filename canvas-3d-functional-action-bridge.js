@@ -15,19 +15,19 @@ function resolveBoneTarget(name,available){
  const wanted=norm(name),direct=ids.find(id=>norm(id)===wanted);
  if(direct)return direct;
  const aliases={
-  lefthand:['handl','handleft','handdotl','wristl','wristleft','lefthand'],
-  righthand:['handr','handright','handdotr','wristr','wristright','righthand'],
+  lefthand:['handl','handleft','handdotl','wristl','wristleft','lefthand','forearml'],
+  righthand:['handr','handright','handdotr','wristr','wristright','righthand','forearmr'],
   leftforearm:['forearml','forearmleft','lowerarml','lowerarmleft','armlowerl'],
   rightforearm:['forearmr','forearmright','lowerarmr','lowerarmright','armlowerr'],
   leftupperarm:['upperarml','upperarmleft','arml','armleft'],
   rightupperarm:['upperarmr','upperarmright','armr','armright'],
   leftlowerleg:['shinl','shinleft','lowerlegl','lowerlegleft'],
   rightlowerleg:['shinr','shinright','lowerlegr','lowerlegright'],
-  leftfoot:['footl','footleft','anklel','ankleleft'],
-  rightfoot:['footr','footright','ankler','ankleright'],
+  leftfoot:['footl','footleft','anklel','ankleleft','lowerlegl'],
+  rightfoot:['footr','footright','ankler','ankleright','lowerlegr'],
   pelvis:['pelvis','hip','hips','root'],
   head:['head','skull'],
-  chest:['chest','spine2','upperbody']
+  chest:['chest','spine','spine1','spine2','upperbody']
  };
  const candidates=aliases[wanted]||[wanted];
  for(const candidate of candidates){const hit=ids.find(id=>norm(id)===candidate);if(hit)return hit;}
@@ -84,7 +84,7 @@ function valueVector(value){
 function applyClipToWorkspace(clip,time,workspace,renderer,rigId,sampler){
  const rig=workspace.getState().rig,available=rig.bones||[],applied=[],missing=[];
  for(const track of clip.tracks||[]){
-  if(track.targetType&&track.targetType!=='bone')continue;
+  if(track.enabled===false||(track.targetType&&track.targetType!=='bone'))continue;
   const target=resolveBoneTarget(track.target,available);if(!target){missing.push(track.target);continue;}
   const value=typeof sampler==='function'?sampler(track,time):sampleKeyframes(track.keyframes,time,'value');
   if(value==null)continue;
@@ -104,8 +104,8 @@ function applyClipToWorkspace(clip,time,workspace,renderer,rigId,sampler){
 }
 function makeActorTransforms(event){
  const ids=Array.isArray(event&&event.actorIds)?event.actorIds.map(String):[];
- const point=valueVector(event&&event.contactPoint)||[0,0,0],distance=Math.max(.1,NUM(event&&event.distance,.8));
- return ids.map((id,index)=>({id,transform:{x:point[0]+(index-(ids.length-1)/2)*distance,y:point[1],z:point[2],rx:0,ry:0,rz:0,sx:1,sy:1,sz:1}}));
+ const point=valueVector(event&&event.contactPoint)||[0,0,0],distance=Math.max(.1,NUM(event&&event.distance,.8)),progress=Math.max(0,Math.min(1,NUM(event&&event.progress,1))),spacing=distance*2+(1-progress)*Math.max(.5,distance);
+ return ids.map((id,index)=>({id,transform:{x:point[0]+(index-(ids.length-1)/2)*spacing,y:point[1],z:point[2],rx:0,ry:0,rz:0,sx:1,sy:1,sz:1}}));
 }
 function parsePanel(panel){const area=panel.querySelector('textarea');if(!area)throw Error('Input panel tidak ditemukan.');return JSON.parse(area.value);}
 function ensureStatus(panel){
@@ -142,7 +142,7 @@ function normalizeGraphForRig(graph){
 }
 function executeGraph(graph,time,events=[]){
  const api=root.TROZAL_ENGINE_PHASE16_22;if(!api||typeof api.createRuntime!=='function')throw Error('Engine Phase 16.22 Live Runtime belum dimuat.');
- const runtime=api.createRuntime({graph:normalizeGraphForRig(graph)});runtime.attach();const result=runtime.tick(time,{events});const status=runtime.getStatus();runtime.detach();
+ const runtime=api.createRuntime({graph:normalizeGraphForRig(graph)});let result,status;try{runtime.attach();result=runtime.tick(time,{events});status=runtime.getStatus();}finally{runtime.detach();}
  return{time:result.time,nodes:(graph.nodes||[]).length,frames:status.frameCount,adapter:status.adapterStatus&&status.adapterStatus.lastStatus||'runtime executed',outputs:result.outputs};
 }
 async function ensureActorRig(id){
@@ -155,7 +155,7 @@ async function ensureActorRig(id){
 }
 async function applyInteractionPlan(plan,time){
  const api=root.TROZAL_ENGINE_PHASE16_19,canvas=root.TROZAL_CANVAS_3D;if(!api)throw Error('Engine Phase 16.19 belum dimuat.');
- const sample=api.sampleInteractions(plan,time);const event=sample[0]||(plan.events||[]).find(e=>Number(e.start)===time)||(plan.events||[])[0];if(!event)throw Error('Tidak ada event interaksi pada waktu ini.');
+ const sample=api.sampleInteractions(plan,time);const event=sample[0];if(!event)throw Error('Tidak ada event interaksi aktif pada waktu ini. Geser kontrol Waktu ke rentang start–end event.');
  const placements=makeActorTransforms(event),registered=[];
  for(const item of placements){if(await ensureActorRig(item.id))registered.push(item.id);canvas.setPhase16RigTransform(item.id,item.transform);}
  return{event:event.id,type:event.type,time,actors:placements.map(x=>x.id),newRigs:registered,placements:placements.map(x=>x.transform)};
@@ -197,7 +197,7 @@ function installPanelActions(){
  const p23=d.getElementById('trozalPhase1623AdaptivePanel');
  if(p23)addAction(p23,'phase1623-apply','Terapkan Variasi ke Rig',()=>{const env=workspaceContext(),api=root.TROZAL_ENGINE_PHASE16_23,amp=NUM(p23.querySelector('[data-amplitude]')&&p23.querySelector('[data-amplitude]').value,.15),freq=NUM(p23.querySelector('[data-frequency]')&&p23.querySelector('[data-frequency]').value,1),seed=p23.querySelector('[data-seed]')&&p23.querySelector('[data-seed]').value||'trozal-1623',motion=api.synthesizeMotion({x:0,y:0,z:0,rotationY:0},{seed,amplitude:amp,frequency:freq,time:1.25}),rig=env.workspace.getState().rig,ids=rig.bones||[],pelvis=resolveBoneTarget('pelvis',ids)||resolveBoneTarget('root',ids);if(!pelvis)throw Error('Bone root/pelvis tidak ditemukan.');const current=env.workspace.getPoseOverrides()[pelvis],translation=current.translation||[0,0,0],v=motion.values;env.workspace.updateBoneTransform(pelvis,{translation:[translation[0]+v.x,translation[1]+v.y,translation[2]+v.z],rotation:eulerQuaternion([0,v.rotationY,0])});publishPose(env.workspace,env.renderer,env.rigId);return{seed,amplitude:amp,frequency:freq,appliedBone:pelvis,variation:motion.values};});
  const p29=d.getElementById('tc3dStage29PortabilityPanel');
- if(p29){addTime(p29,1);addAction(p29,'tc3d29-run','Validate & Jalankan Portable Runtime',()=>{const stage29=root.TROZAL_TC3D_STAGE29,stage28=root.TROZAL_TC3D_STAGE28,manifest=parsePanel(p29),backend=p29.querySelector('[data-backend]')&&p29.querySelector('[data-backend]').value,report=stage29.validatePortability(manifest,{backend});if(!report.valid)throw Error('Portability validation failed: '+report.issues.map(x=>x.code).join(', '));const input=copy(manifest);if(input.source&&input.source.graph)input.source.graph=normalizeGraphForRig(input.source.graph);const runtime=stage28.createRuntime(input);runtime.attach();const result=runtime.tick(timeValue(p29,1),{events:[]}),status=runtime.getStatus();runtime.detach();return{valid:true,backend,graphNodes:result.order.length,frameCount:status.frameCount,adapter:status.adapterStatus&&status.adapterStatus.lastStatus};});}
+ if(p29){addTime(p29,1);addAction(p29,'tc3d29-run','Validate & Jalankan Portable Runtime',()=>{const stage29=root.TROZAL_TC3D_STAGE29,stage28=root.TROZAL_TC3D_STAGE28,manifest=parsePanel(p29),backend=p29.querySelector('[data-backend]')&&p29.querySelector('[data-backend]').value,report=stage29.validatePortability(manifest,{backend});if(!report.valid)throw Error('Portability validation failed: '+report.issues.map(x=>x.code).join(', '));const input=copy(manifest);if(input.source&&input.source.graph)input.source.graph=normalizeGraphForRig(input.source.graph);const runtime=stage28.createRuntime(input);let result,status;try{runtime.attach();result=runtime.tick(timeValue(p29,1),{events:[]});status=runtime.getStatus();}finally{runtime.detach();}return{valid:true,backend,graphNodes:result.order.length,frameCount:status.frameCount,adapter:status.adapterStatus&&status.adapterStatus.lastStatus};});}
  const p27=d.getElementById('tc3dStage27MotionGraphPanel');
  if(p27)addAction(p27,'tc3d27-run','Build Package & Jalankan Graph',()=>{const api=root.TROZAL_TC3D_STAGE27,pkg=api.createPackage(parsePanel(p27)),graph=pkg.project.motionGraph,result=executeGraph(graph,1,[]);return{package:pkg.format,stats:pkg.manifest.stats,runtime:result};});
  const p26=d.getElementById('tc3dStage26CinematicSequencePanel');
