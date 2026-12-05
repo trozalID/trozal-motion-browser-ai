@@ -28,6 +28,14 @@ const { chromium } = require('playwright');
     }, null, {timeout:15000});
     const canvas3DFeaturePanels = await page.evaluate(() => [...document.querySelectorAll('#trozal3DStageDock .ted-stage[data-ted-stage="1"]')].map(item => (item.querySelector('.panel h3')?.textContent || item.querySelector('summary')?.textContent || '').trim()));
     assert.ok(canvas3DFeaturePanels.length >= 19, 'Canvas 3D must show 19 independent feature panels for Engine Phase 16.15–16.24 and TC3D Stage 21–29.');
+    const desktopDockGeometry = await page.evaluate(() => {
+      const rect = id => { const e=document.getElementById(id), r=e?.getBoundingClientRect(); return r?{x:r.x,y:r.y,width:r.width,height:r.height}:null; };
+      return {preview:rect('trozal3DViewport'),dock:rect('trozal3DStageDock')};
+    });
+    assert.ok(desktopDockGeometry.preview && desktopDockGeometry.dock && desktopDockGeometry.dock.y >= desktopDockGeometry.preview.y + desktopDockGeometry.preview.height - 1,
+      'Engine/TC3D dock must be directly below the Canvas 3D preview.');
+    assert.ok(Math.abs((desktopDockGeometry.dock.x+desktopDockGeometry.dock.width/2)-(desktopDockGeometry.preview.x+desktopDockGeometry.preview.width/2)) < 12,
+      'Engine/TC3D dock must align with the center preview column.');
 const dock=await page.evaluate(()=>({workspace:!!document.querySelector('#trozal3DWorkspace'),left:!!document.querySelector('#trozal3DLeftSplitter'),right:!!document.querySelector('#trozal3DRightSplitter'),viewport:!!document.querySelector('#trozal3DViewport')}));
     assert.ok(dock.workspace&&dock.left&&dock.right&&dock.viewport,'Desktop studio must provide a center workspace and two resizable side-panel splitters.');
     const leftBefore=await page.locator('#trozal3DMain').evaluate(e=>getComputedStyle(e).getPropertyValue('--trozal-left-width').trim());
@@ -98,7 +106,9 @@ const dock=await page.evaluate(()=>({workspace:!!document.querySelector('#trozal
     assert.ok(portraitLayout.renderer && portraitLayout.renderer.width>0,'Renderer selection must remain visible in portrait.');
     assert.ok(portraitLayout.viewport && portraitLayout.viewport.width>=300 && portraitLayout.viewport.height>=160 && portraitLayout.viewport.height<=240 && Math.abs(portraitLayout.viewport.width/portraitLayout.viewport.height-16/9)<.035,'Portrait preview must use the shared responsive Professional mode 16:9 surface.');
     assert.ok(portraitLayout.viewport.top>=portraitLayout.header.bottom-1,'Portrait preview must start below the header.');
-    assert.ok(portraitLeft && portraitLeft.y>=portraitLayout.viewport.bottom-1,'Object list must be placed after the preview, not above it.');
+    const portraitDock=await page.locator('#trozal3DStageDock').boundingBox();
+    assert.ok(portraitDock && portraitDock.y>=portraitLayout.viewport.bottom-1,'Engine/TC3D dock must follow the preview in portrait.');
+    assert.ok(portraitLeft && portraitLeft.y>=portraitDock.y+portraitDock.height-1,'Object list must be placed after the preview and feature dock, not above them.');
     assert.ok(portraitLayout.right && portraitLayout.right.top>=portraitLayout.viewport.bottom-1,'Preview viewport must not overlap the right-side Render/Terminal/Multi Terminal controls.');
     assert.ok(portraitLayout.rightControls.every(r=>r.top>=portraitLayout.viewport.bottom-1),'Every visible right-panel control must remain below the preview in portrait.');
     await page.setViewportSize({width:390,height:844});
