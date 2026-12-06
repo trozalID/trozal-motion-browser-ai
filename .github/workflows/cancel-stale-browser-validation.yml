@@ -5,6 +5,15 @@ on:
     branches:
       - repair/legacy-engine-tc3d-dock-browser
     paths:
+      - 'canvas-3d-studio.js'
+      - 'index.html'
+      - 'js-motion-engine.js'
+      - 'trozal-image-to-code-video.js'
+      - 'tests/canvas-3d-portrait-layout.browser.cjs'
+      - 'tests/preview-ratio-all-modes.browser.cjs'
+      - '.github/workflows/preview-ratio-controller-validation.yml'
+      - '.github/workflows/validate-browser-render.yml'
+      - '.github/workflows/canvas3d-focused-validation.yml'
       - '.github/workflows/cancel-stale-browser-validation.yml'
   workflow_dispatch:
 
