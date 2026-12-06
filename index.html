@@ -6668,6 +6668,7 @@ function install(){
  host.dataset.ready='1';
  return true;
 }
+window.TROZAL_INSTALL_ENGINE_TC3D_DOCK=install;
 function boot(){
  if(install())return;
  const retry=()=>{if(install())window.removeEventListener('trozal:canvas3d-mounted',retry);};
