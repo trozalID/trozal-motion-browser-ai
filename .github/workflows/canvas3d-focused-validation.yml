@@ -12,10 +12,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: browser-canvas3d-focused-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   portrait-preview-only:
     name: Canvas 3D — Portrait Preview Dimensions Only
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,6 +41,7 @@ jobs:
           cat /tmp/canvas3d-http.log
           exit 1
       - name: Test only the previously failing portrait preview dimensions
+        timeout-minutes: 2
         run: node tests/canvas-3d-portrait-layout.browser.cjs
       - name: Stop preview server
         if: always()

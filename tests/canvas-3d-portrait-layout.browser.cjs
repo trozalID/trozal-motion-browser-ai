@@ -10,8 +10,10 @@ const { chromium } = require('playwright');
     const page = await browser.newPage({viewport:{width:360,height:800}});
     await page.goto('http://127.0.0.1:4173/index.html',{waitUntil:'domcontentloaded'});
     await page.waitForSelector('#trozalCanvas3DOpen',{timeout:15000});
-    await page.locator('#trozalCanvas3DOpen').click();
-    await page.waitForSelector('#trozal3DViewport',{timeout:10000});
+    const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
+    await page.evaluate(()=>window.TROZAL_CANVAS_3D.mountUI());
+    await page.waitForFunction(()=>document.getElementById('trozalCanvas3DOverlay')?.style.display==='block',undefined,{timeout:5000});
+    await page.waitForSelector('#trozal3DViewport',{timeout:5000});
 
     async function verify(width,height,minWidth) {
       await page.setViewportSize({width,height});

@@ -89,6 +89,7 @@ const { chromium } = require('playwright');
     await page.waitForFunction(()=>document.getElementById('trozalGlobalPreviewRatio')?.value==='9:16');
     await page.waitForSelector('#trozalCanvas3DOpen',{timeout:15000});
     await page.locator('#trozalCanvas3DOpen').click();
+    await page.waitForFunction(()=>document.getElementById('trozalCanvas3DOverlay')?.style.display==='block',undefined,{timeout:10000}).catch(async error=>{const d=await page.evaluate(()=>({buttonError:document.getElementById('trozalCanvas3DOpen')?.dataset.openError||null,overlayError:document.getElementById('trozalCanvas3DOverlay')?.dataset.openError||null,api:typeof window.TROZAL_CANVAS_3D,viewport:!!document.getElementById('trozal3DViewport')}));throw new Error(error.message+' | openDiagnostic='+JSON.stringify(d)+' | pageErrors='+JSON.stringify(errors));});
     await page.waitForSelector('#trozal3DViewport',{timeout:10000});
     try {
       await page.waitForFunction(()=>{

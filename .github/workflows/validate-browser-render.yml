@@ -40,11 +40,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: browser-render-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     # Phase 16.6 PR runs the dedicated failing Canvas 3D portrait regression only.
     if: github.event_name != 'pull_request' || github.head_ref != 'engine-phase16-6-live-gpu-execution'
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -227,6 +232,7 @@ jobs:
       - name: Test Gemini Cloud-only Scene Composer and Browser Vision
         run: node tests/browser-cloud-ai.browser.cjs
       - name: Test Browser organic creature builder and Scene JSON round-trip
+        timeout-minutes: 5
         run: |
           node --check canvas-3d-organic.js
           node --check tests/canvas-3d-organic.test.cjs
@@ -245,6 +251,7 @@ jobs:
           node tests/canvas-3d-procedural-assets.browser.cjs
 
       - name: Test rebuilt CANVAS 3D WebGL2 studio, camera, lighting, timeline and exports
+        timeout-minutes: 5
         run: node tests/canvas-3d-studio.browser.cjs
       - name: Verify CANVAS 3D WebGPU image texture pipeline
         run: node tests/canvas-3d-webgpu-textures.test.cjs
