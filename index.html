@@ -2340,7 +2340,7 @@ function wireMultiTrackEditor(){
  $('mtCreateGroup').onclick=()=>{
   const chosen=Object.keys(timelineGroupSelected).filter(k=>timelineGroupSelected[k]&&Number(k)<svgPieces.length).map(Number);
   if(chosen.length<2){setStatus('Pilih minimal dua layer untuk membuat grup.');return;}
-  const name=String($('mtGroupName').value||'').trim().replace(/\\s+/g,' ')||('Grup '+(new Set(Object.values(timelineLayerGroups)).size+1));
+  const name=String($('mtGroupName').value||'').trim().replace(/\s+/g,' ')||('Grup '+(new Set(Object.values(timelineLayerGroups)).size+1));
   if(name.length>28){setStatus('Nama grup maksimal 28 karakter.');return;}
   if(new Set(Object.values(timelineLayerGroups).filter(Boolean)).has(name)){setStatus('Nama grup "'+name+'" sudah digunakan. Masukkan nama baru agar grup tidak tergabung tanpa sengaja.');$('mtGroupName').focus();return;}
   trozalHistoryBegin();
@@ -2349,7 +2349,7 @@ function wireMultiTrackEditor(){
  };
  $('mtRenameGroup').onclick=()=>{
   const oldName=timelineLayerGroups[selectedLayerIndex];
-  const newName=String($('mtGroupName').value||'').trim().replace(/\\s+/g,' ');
+  const newName=String($('mtGroupName').value||'').trim().replace(/\s+/g,' ');
   if(!oldName){setStatus('Pilih salah satu layer anggota grup yang akan diganti namanya.');return;}
   if(!newName){setStatus('Masukkan nama baru pada kolom Nama grup / nama baru.');$('mtGroupName').focus();return;}
   if(newName.length>28){setStatus('Nama grup maksimal 28 karakter.');return;}
@@ -3754,7 +3754,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.que
  const current=()=>[...sidebar.querySelectorAll(':scope > .panel')];const save=()=>{try{localStorage.setItem(key,JSON.stringify(current().map(p=>({key:p.dataset.workspaceKey,height:p.style.height||''}))))}catch(e){console.warn('Gagal menyimpan workspace',e)}};
  const original=panels.map(p=>p.dataset.workspaceKey);const restore=()=>{let data=[];try{data=JSON.parse(localStorage.getItem(key)||'[]')}catch(_){};const map=new Map(panels.map(p=>[p.dataset.workspaceKey,p]));data.forEach(item=>{const p=map.get(typeof item==='string'?item:item.key);if(p){sidebar.appendChild(p);if(typeof item==='object')p.style.height=item.height||''}});original.forEach(k=>{const p=map.get(k);if(p&&!data.some(x=>(typeof x==='string'?x:x.key)===k))sidebar.appendChild(p)});};
  const restoreDefault=()=>{const map=new Map(panels.map(p=>[p.dataset.workspaceKey,p]));original.forEach(k=>{const p=map.get(k);if(p){p.style.height='';p.style.maxHeight='78vh';sidebar.appendChild(p)}});try{localStorage.removeItem(key)}catch(_){}save()};
- const title=p=>(p.querySelector('h3')?.innerText||p.id||'Panel').replace(/\\s+/g,' ').trim();let dragged=null;
+ const title=p=>(p.querySelector('h3')?.innerText||p.id||'Panel').replace(/\s+/g,' ').trim();let dragged=null;
  const renderList=()=>{list.replaceChildren();current().forEach((p,i)=>{const row=document.createElement('div');row.className='workspace-row';const label=document.createElement('strong');label.textContent=String(i+1).padStart(2,'0')+' · '+title(p);const up=document.createElement('button');up.textContent='↑';up.type='button';up.disabled=!i;up.onclick=()=>move(i,-1);const down=document.createElement('button');down.textContent='↓';down.type='button';down.disabled=i===current().length-1;down.onclick=()=>move(i,1);row.append(label,up,down);list.append(row)})};
  const move=(i,d)=>{const a=current(),p=a[i],n=a[i+d];if(!p||!n)return;if(d<0)sidebar.insertBefore(p,n);else sidebar.insertBefore(n,p);save();renderList();$('workspaceEditorStatus').textContent='Urutan panel tersimpan.'};
  panels.forEach(p=>{p.addEventListener('dragstart',e=>{if(e.target.closest('input,textarea,select,button')){e.preventDefault();return}dragged=p;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',p.dataset.workspaceKey);p.classList.add('workspace-dragging')});p.addEventListener('dragover',e=>{if(dragged&&dragged!==p){e.preventDefault();p.classList.add('workspace-drop-target')}});p.addEventListener('dragleave',()=>p.classList.remove('workspace-drop-target'));p.addEventListener('drop',e=>{if(!dragged||dragged===p)return;e.preventDefault();const r=p.getBoundingClientRect();sidebar.insertBefore(dragged,e.clientY<r.top+r.height/2?p:p.nextSibling);save();renderList()});p.addEventListener('dragend',()=>{dragged?.classList.remove('workspace-dragging');panels.forEach(x=>x.classList.remove('workspace-drop-target'));dragged=null;save()});p.addEventListener('mouseup',save)});
@@ -4002,7 +4002,7 @@ function renderObjectMotionControls(items,profiles){
   const profile=profiles[index]||{},card=document.createElement('div');
   card.className='object-motion-scene';card.dataset.scene=String(index);
   const title=document.createElement('strong');
-  title.textContent='SCENE '+String(index+1).padStart(2,'0')+' · '+String(item.text||'').replace(/\\s+/g,' ').trim().slice(0,90);
+  title.textContent='SCENE '+String(index+1).padStart(2,'0')+' · '+String(item.text||'').replace(/\s+/g,' ').trim().slice(0,90);
   const choreography=document.createElement('select');choreography.dataset.sceneChoreography=String(index);
   const choreographyOptions=[
    ['auto','Ikuti analisis AI'],
@@ -4197,7 +4197,7 @@ async function importVisualScenesToNativeTracks(){
   if(objectSummary)objectSummary.textContent=items.map((item,index)=>{
    const profile=sceneMotion[index];
    const action=profile.actionLabel||'Gerak kamera default (objek dapat diatur manual)';
-   const sceneText=String(item.text||'Scene '+(index+1)).replace(/\\s+/g,' ').trim().slice(0,96);
+   const sceneText=String(item.text||'Scene '+(index+1)).replace(/\s+/g,' ').trim().slice(0,96);
    return 'SCENE '+String(index+1).padStart(2,'0')+' · '+sceneText+'\\nObjek: '+action+' · Intensitas '+profile.intensity+'%\\nKamera: '+profile.label+' · Transisi: '+item.transition;
   }).join('\\n\\n');
   svgLayerHints=svgPieces.map((piece,index)=>{
@@ -6522,12 +6522,12 @@ function install(){
   if(!node||node.nodeType!==1||!node.classList.contains('panel'))return false;
   const id=String(node.id||'').toLowerCase();
   const heading=(node.querySelector('h3,h4')?.textContent||'').toLowerCase();
-  return /phase\\s*16|phase16|engine.?phase|tc3d|stage.?2[1-9]|stage.?3[01]/i.test(id+' '+heading);
+  return /phase\s*16|phase16|engine.?phase|tc3d|stage.?2[1-9]|stage.?3[01]/i.test(id+' '+heading);
  };
  const wrapPanel=panel=>{
   if(!isStagePanel(panel)||panel.dataset.tedWrapped==='1')return;
   const id=String(panel.id||'').toLowerCase();
-  const heading=(panel.querySelector('h3,h4')?.textContent||id||'Engine / TC3D control').trim().replace(/\\s+/g,' ');
+  const heading=(panel.querySelector('h3,h4')?.textContent||id||'Engine / TC3D control').trim().replace(/\s+/g,' ');
   const item=document.createElement('details');item.className='ted-stage';item.dataset.tedStage='1';
   const summary=document.createElement('summary');summary.textContent=heading;item.appendChild(summary);
   panel.dataset.tedWrapped='1';item.appendChild(panel);list.appendChild(item);
