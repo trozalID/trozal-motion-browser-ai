@@ -49,6 +49,8 @@ on:
       - '.github/workflows/engine-phase16-14-full-body-dynamics.yml'
       - '.github/workflows/tc3d-stage20-full-scene-interchange.yml'
       - 'canvas-3d-artifact-downloads.js'
+      - 'tc3d-stage30-multi-character-choreography.js'
+      - 'tests/tc3d-stage30-multi-character-choreography.test.cjs'
       - 'index.html'
       - 'trozal-image-to-code-video.js'
       - 'js/character-rig.mjs'
@@ -310,6 +312,7 @@ jobs:
           cp canvas-3d-engine-phase16-23-adaptive-motion.js site/canvas-3d-engine-phase16-23-adaptive-motion.js
           cp tc3d-stage29-animation-portability.js site/tc3d-stage29-animation-portability.js
           cp canvas-3d-engine-phase16-24-full-body-constraints.js site/canvas-3d-engine-phase16-24-full-body-constraints.js
+          cp tc3d-stage30-multi-character-choreography.js site/tc3d-stage30-multi-character-choreography.js
           cp trozal-image-to-code-video.js site/trozal-image-to-code-video.js
           cp js-motion-engine.js site/js-motion-engine.js
           cp js/scene-intelligence.js site/js/scene-intelligence.js
@@ -1147,6 +1150,16 @@ jobs:
           grep -q 'tc3d-stage28-motion-graph-runtime.js' site/index.html
           test -s site/canvas-3d-engine-phase16-22-live-runtime.js
           test -s site/tc3d-stage28-motion-graph-runtime.js
+
+      - name: Validate TC3D Stage 30 Multi-Character Scene Choreography
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check site/tc3d-stage30-multi-character-choreography.js
+          node --check tests/tc3d-stage30-multi-character-choreography.test.cjs
+          node --test tests/tc3d-stage30-multi-character-choreography.test.cjs
+          grep -q 'tc3d-stage30-multi-character-choreography.js' site/index.html
+          test -s site/tc3d-stage30-multi-character-choreography.js
 
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'
