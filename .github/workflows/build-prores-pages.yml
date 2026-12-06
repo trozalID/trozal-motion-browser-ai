@@ -298,6 +298,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  dock-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout repair branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install focused Chromium test runtime
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Validate Engine and TC3D dock independently
+        timeout-minutes: 3
+        run: node tests/engine-tc3d-module-mount.browser.cjs
+
   build-site:
     runs-on: ubuntu-latest
     timeout-minutes: 240
@@ -949,8 +967,6 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/trozal-motion-browser-ai/__ffmpeg_smoke__.html >/dev/null; then break; fi
             sleep 1
           done
-      - name: Verify Engine and TC3D feature panels mount and respond in Chromium
-        run: node tests/engine-tc3d-module-mount.browser.cjs
 
       - name: Validate WebGL2 renderer in a real browser
         run: |
