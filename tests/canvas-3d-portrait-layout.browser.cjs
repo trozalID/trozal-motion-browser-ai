@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
     await page.waitForSelector('#trozalCanvas3DOpen',{timeout:15000});
     const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
     await page.locator('#trozalCanvas3DOpen').click();
-    await page.waitForFunction(()=>document.getElementById('trozalCanvas3DOverlay')?.style.display==='block',{timeout:10000}).catch(async error=>{const d=await page.evaluate(()=>({buttonError:document.getElementById('trozalCanvas3DOpen')?.dataset.openError||null,overlayError:document.getElementById('trozalCanvas3DOverlay')?.dataset.openError||null,api:typeof window.TROZAL_CANVAS_3D,viewport:!!document.getElementById('trozal3DViewport')}));throw new Error(error.message+' | openDiagnostic='+JSON.stringify(d)+' | pageErrors='+JSON.stringify(pageErrors));});
+    await page.waitForFunction(()=>document.getElementById('trozalCanvas3DOverlay')?.style.display==='block',undefined,{timeout:10000}).catch(async error=>{const d=await page.evaluate(()=>({buttonError:document.getElementById('trozalCanvas3DOpen')?.dataset.openError||null,overlayError:document.getElementById('trozalCanvas3DOverlay')?.dataset.openError||null,api:typeof window.TROZAL_CANVAS_3D,viewport:!!document.getElementById('trozal3DViewport')}));throw new Error(error.message+' | openDiagnostic='+JSON.stringify(d)+' | pageErrors='+JSON.stringify(pageErrors));});
     await page.waitForSelector('#trozal3DViewport',{timeout:10000});
 
     async function verify(width,height,minWidth) {
