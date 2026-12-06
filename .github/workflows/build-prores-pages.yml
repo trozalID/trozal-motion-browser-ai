@@ -63,6 +63,8 @@ on:
       - 'tests/engine-phase16-26-live-playback.test.cjs'
       - 'tests/tc3d-stage32-universal-interchange.test.cjs'
       - 'tests/tc3d-stage32-live-canvas-apply.test.cjs'
+      - 'tests/engine-tc3d-module-mount-registry.test.cjs'
+      - 'tests/engine-tc3d-module-mount.browser.cjs'
       - 'index.html'
       - 'trozal-image-to-code-video.js'
       - 'js/character-rig.mjs'
