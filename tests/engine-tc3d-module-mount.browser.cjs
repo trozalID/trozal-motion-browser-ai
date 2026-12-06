@@ -41,11 +41,27 @@ const path = require('node:path');
       document.body.appendChild(overlay);
     });
     const installResult = await page.evaluate(() => {
-      try { return { ok: window.TROZAL_INSTALL_ENGINE_TC3D_DOCK() === true }; }
+      const overlay = document.getElementById('trozalCanvas3DOverlay');
+      const viewport = overlay?.querySelector('#trozal3DViewport');
+      const install = window.TROZAL_INSTALL_ENGINE_TC3D_DOCK;
+      if (typeof install !== 'function') return { ok: false, reason: 'dock installer export is missing' };
+      let returned = false;
+      try { returned = install() === true; }
       catch (error) { return { ok: false, reason: String(error?.stack || error) }; }
+      const dock = overlay?.querySelector('#trozal3DStageDock');
+      return {
+        ok: returned && !!dock && dock.parentElement === viewport?.parentElement && dock.previousElementSibling === viewport,
+        returned,
+        dockExists: !!dock,
+        dockParent: dock?.parentElement?.id || null,
+        dockFollowsViewport: !!dock && dock.previousElementSibling === viewport,
+        overlayCount: document.querySelectorAll('#trozalCanvas3DOverlay').length,
+        dockCount: document.querySelectorAll('#trozal3DStageDock').length
+      };
     });
-    assert.equal(installResult.ok, true, 'Engine/TC3D dock installer must attach: ' + (installResult.reason || 'installer returned false'));
-    await page.locator('#trozal3DStageDock').waitFor({ state: 'attached', timeout: 12000 });
+    console.log('[smoke] dock installer diagnostics', JSON.stringify(installResult));
+    assert.equal(installResult.ok, true, 'Dock must exist immediately after the Canvas 3D viewport in the active overlay: ' + JSON.stringify(installResult));
+    await page.locator('#trozal3DStageDock').waitFor({ state: 'attached', timeout: 5000 });
     await page.waitForFunction(() => {
       const host = document.getElementById('trozal3DStageDock');
       if (!host?.dataset.featureMountStatus) return false;
