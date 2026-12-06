@@ -15,10 +15,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: browser-preview-ratio-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,6 +43,7 @@ jobs:
           cat /tmp/preview-ratio-server.log
           exit 1
       - name: Validate shared ratio controller across all Browser modes
+        timeout-minutes: 4
         run: |
           set -euo pipefail
           node --check js-motion-engine.js
