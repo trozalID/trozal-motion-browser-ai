@@ -6581,6 +6581,7 @@ function install(){
  // and a global subtree observer starves renderer/input events during studio startup.
  
  function mountRegisteredPanels(){
+  const mountedFeatures=window.__trozalDockMountedFeatures||(window.__trozalDockMountedFeatures=new WeakSet());
   const entries=[
    {name:'Engine Phase 16.10',feature:window.TROZAL_ENGINE_PHASE16_10},
    {name:'Engine Phase 16.11',feature:window.TROZAL_ENGINE_PHASE16_11},
@@ -6622,11 +6623,15 @@ function install(){
    try{
     if(!entry.feature||typeof entry.feature.mountPanel!=='function'){
      mountStatus[entry.name]='MODULE_NOT_LOADED';
-     console.error('[TROZAL Canvas 3D module missing]',entry.name);
+     return;
+    }
+    if(mountedFeatures.has(entry.feature)){
+     mountStatus[entry.name]='MOUNTED';
      return;
     }
     const result=entry.feature.mountPanel();
     const mounted=entry.panelId?!!document.getElementById(entry.panelId):result!==false;
+    if(mounted)mountedFeatures.add(entry.feature);
     mountStatus[entry.name]=mounted?'MOUNTED':(result===false?'ALREADY_MOUNTED_OR_HOST_UNAVAILABLE':'PANEL_NOT_MOUNTED');
     if(entry.panelId&&!mounted)console.error('[TROZAL Canvas 3D mount failed]',entry.name);
    }catch(error){
@@ -6637,7 +6642,7 @@ function install(){
   try{
    const core=window.TROZAL_ENGINE_PHASE16,rigEditor=window.TROZAL_ENGINE_PHASE16_2;
    let rigPanel=right.querySelector('.trozal-advanced-rig-editor');
-   if(!rigPanel&&core?.createRig&&rigEditor?.createEditor&&rigEditor?.mountPanel){
+   if(!rigPanel&&!mountedFeatures.has(rigEditor)&&core?.createRig&&rigEditor?.createEditor&&rigEditor?.mountPanel){
     const rig=core.createRig([
      {id:'root',translation:[0,0,0]},
      {id:'pelvis',parentId:'root',translation:[0,1,0]},
@@ -6648,7 +6653,7 @@ function install(){
     ],{source:'TROZAL Canvas 3D Phase 16.2'});
     rigEditor.mountPanel(rigEditor.createEditor(rig),right);
     rigPanel=right.querySelector('.trozal-advanced-rig-editor');
-    if(rigPanel)rigPanel.classList.add('panel','workspace-panel');
+    if(rigPanel){rigPanel.classList.add('panel','workspace-panel');mountedFeatures.add(rigEditor);}
    }
    mountStatus['Engine Phase 16.2']=rigPanel?'MOUNTED':(rigEditor?'PANEL_NOT_MOUNTED':'MODULE_NOT_LOADED');
   }catch(error){mountStatus['Engine Phase 16.2']='ERROR';console.error('[TROZAL Phase 16.2 mount]',error);}
