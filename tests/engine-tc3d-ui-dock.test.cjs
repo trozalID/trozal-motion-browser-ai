@@ -27,7 +27,7 @@ assert.match(dock, /observe\(right,\{childList:true,subtree:true\}\)/);
 assert.match(dock, /observe\(host,\{childList:true,subtree:true\}\)/, 'dock observes directly mounted module panels');
 assert.match(dock, /boot\(\);/, 'dock exists before deferred feature modules run');
 assert.match(dock, /new MutationObserver/);
-for (const slot of ['engine-16-25', 'engine-16-26', 'tc3d-stage-31']) {
+for (const slot of ['engine-16-25', 'engine-16-26', 'tc3d-stage-31', 'tc3d-stage-32']) {
  assert.ok(dock.includes('data-ted-placeholder="' + slot + '"'), slot + ' individual placeholder exists');
 }
 const expected = [
@@ -62,5 +62,8 @@ for (const asset of expected) {
  assert.match(source, /mountPanel|trozal3DStageDock/, asset + ' provides a Canvas 3D panel mount');
 }
 assert.match(dock, /mountRegisteredPanels\(\)/, 'lazy Canvas 3D startup remounts feature panels after the dock appears');
-assert.match(dock, /targetModule=/, 'remount registry is restricted to the requested Engine/TC3D modules');
+for (const globalName of ['TROZAL_ENGINE_PHASE16_25', 'TROZAL_ENGINE_PHASE16_26', 'TROZAL_TC3D_STAGE31', 'TROZAL_TC3D_STAGE32']) {
+  assert.ok(dock.includes('window.' + globalName), globalName + ' is mounted through the explicit feature registry');
+}
+assert.match(dock, /host\.dataset\.featureMountStatus=JSON\.stringify\(mountStatus\)/, 'dock records actual feature mount results');
 console.log('Independent Engine/TC3D panels below preview: PASS');
