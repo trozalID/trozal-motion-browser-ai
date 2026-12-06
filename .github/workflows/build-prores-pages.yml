@@ -946,6 +946,9 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/trozal-motion-browser-ai/__ffmpeg_smoke__.html >/dev/null; then break; fi
             sleep 1
           done
+      - name: Verify Engine and TC3D feature panels mount and respond in Chromium
+        run: node tests/engine-tc3d-module-mount.browser.cjs
+
       - name: Validate WebGL2 renderer in a real browser
         run: |
           node --check tests/canvas-3d-webgl2.browser.cjs
