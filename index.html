@@ -6660,12 +6660,11 @@ function install(){
   scan();
   host.dataset.featureMountStatus=JSON.stringify(mountStatus);
  }
- mountRegisteredPanels();
  scan();
- /* Legacy modules self-mount during deferred script loading, often into a sidebar
-    before this dock is installed. Re-scan the whole document after all scripts settle. */
- [0,120,400,1000,2200].forEach(delay=>setTimeout(()=>{scan();mountRegisteredPanels();scan();},delay));
  host.dataset.ready='1';
+ /* Create the dock immediately, then mount feature modules outside the DOM observer
+    callback so the preview can paint and accept input before the feature registry runs. */
+ [0,120,400,1000,2200].forEach(delay=>setTimeout(()=>{mountRegisteredPanels();scan();},delay));
  return true;
 }
 window.TROZAL_INSTALL_ENGINE_TC3D_DOCK=install;
