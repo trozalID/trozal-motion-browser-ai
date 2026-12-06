@@ -9,12 +9,15 @@ const {chromium}=require('playwright');
   await page.goto('http://127.0.0.1:4173/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForSelector('#trozalCanvas3DOpen',{timeout:15000});
   await page.locator('#trozalCanvas3DOpen').click();
-  // This browser integration test validates the organic builder on its supported GPU path.
-  // Renderer fallback is covered by the dedicated renderer compatibility tests; do not
-  // make this geometry/serialization test depend on unavailable CPU canvas contexts.
-  await page.evaluate(async()=>await window.TROZAL_CANVAS_3D.setRenderer('webgl2'));
-  await page.waitForSelector('#trozal3DCanvas',{state:'visible',timeout:10000});
-  await page.waitForFunction(()=>window.TROZAL_CANVAS_3D?.status?.webgl===true,null,{timeout:15000});
+  // Organic geometry and Scene JSON persistence are renderer-independent.
+  // Let Canvas 3D select its best available renderer instead of requiring WebGL2
+  // on hosted Chromium runners where GPU context creation may be unavailable.
+  await page.waitForFunction(()=>{
+   const overlay=document.getElementById('trozalCanvas3DOverlay');
+   const status=document.getElementById('trozal3DViewportStatus')?.textContent||'';
+   return overlay?.style.display==='block'&&/READY/.test(status)&&!!window.TROZAL_CANVAS_3D?.getProject;
+  },null,{timeout:20000});
+  const renderer=await page.locator('#trozal3DViewportStatus').textContent();
   await page.locator('#trozal3DOrganicMotion').selectOption('flight');
   await page.locator('#trozal3DOrganicGenerate').click();
   await page.waitForFunction(()=>window.TROZAL_CANVAS_3D?.getProject?.().objects?.some(o=>o.generatorTag==='organic-creature-v1:dragon'),null,{timeout:15000});
@@ -36,6 +39,6 @@ const {chromium}=require('playwright');
   assert.ok(goatParts.length>=15,'Fire Goat must contain separate editable anatomy meshes.');
   assert.ok(goatParts.every(o=>o.type==='mesh'&&o.meshData?.positions?.length>0),'Every Fire Goat part must have valid mesh geometry.');
   assert.deepEqual(errors,[],'Organic builder must not produce uncaught browser errors.');
-  console.log(JSON.stringify({result:'PASS',dragonParts:dragonParts.length,dragonVertices:vertices,fireGoatParts:goatParts.length,sceneJsonRoundTrip:'PASS',detailLevels:['low','medium','high']},null,2));
+  console.log(JSON.stringify({result:'PASS',renderer,dragonParts:dragonParts.length,dragonVertices:vertices,fireGoatParts:goatParts.length,sceneJsonRoundTrip:'PASS',detailLevels:['low','medium','high']},null,2));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
