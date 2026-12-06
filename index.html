@@ -6670,7 +6670,9 @@ function install(){
 }
 function boot(){
  if(install())return;
- const observer=new MutationObserver(()=>{if(install())observer.disconnect();});
+ const retry=()=>{if(install())window.removeEventListener('trozal:canvas3d-mounted',retry);};
+ window.addEventListener('trozal:canvas3d-mounted',retry);
+ const observer=new MutationObserver(()=>{if(install()){observer.disconnect();window.removeEventListener('trozal:canvas3d-mounted',retry);}});
  observer.observe(document.body,{childList:true,subtree:true});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
