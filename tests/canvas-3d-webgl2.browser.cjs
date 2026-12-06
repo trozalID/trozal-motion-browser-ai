@@ -8,9 +8,10 @@ const {chromium}=require('playwright');
   const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
   await page.goto('http://127.0.0.1:4173/index.html',{waitUntil:'domcontentloaded'});
   await page.waitForSelector('#trozalCanvas3DOpen',{timeout:15000});
-  await page.locator('#trozalCanvas3DOpen').click();
-  await page.waitForSelector('#trozal3DCanvas',{state:'visible',timeout:10000});
+  await page.evaluate(()=>window.TROZAL_CANVAS_3D.open({initializeRenderer:false}));
+  await page.waitForFunction(()=>document.getElementById('trozalCanvas3DOverlay')?.style.display==='block',null,{timeout:10000});
   await page.evaluate(async()=>{await window.TROZAL_CANVAS_3D.setRenderer('webgl2');});
+  await page.waitForSelector('#trozal3DCanvas',{state:'visible',timeout:10000});
   await page.waitForFunction(()=>window.TROZAL_CANVAS_3D?.status?.webgl===true,null,{timeout:15000});
   await page.waitForTimeout(700);
   const result=await page.evaluate(()=>{
