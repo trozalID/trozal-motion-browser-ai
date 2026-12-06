@@ -31,9 +31,19 @@ const path = require('node:path');
 
     await page.goto('http://127.0.0.1:' + port + '/index.html', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => typeof window.TROZAL_CANVAS_3D?.open === 'function');
-    await page.evaluate(() => window.TROZAL_CANVAS_3D.open());
-
-    await page.locator('#trozal3DStageDock').waitFor({ state: 'attached' });
+    await page.evaluate(() => window.TROZAL_CANVAS_3D.open({ initializeRenderer: false }));
+    await page.waitForSelector('#trozalCanvas3DOverlay', { state: 'attached', timeout: 12000 });
+    const installResult = await page.evaluate(() => {
+      const install = window.TROZAL_INSTALL_ENGINE_TC3D_DOCK;
+      if (typeof install !== 'function') return { ok: false, reason: 'dock installer export is missing' };
+      try {
+        return { ok: install() === true, reason: 'installer returned false' };
+      } catch (error) {
+        return { ok: false, reason: String(error?.stack || error) };
+      }
+    });
+    assert.equal(installResult.ok, true, 'Engine/TC3D dock installer must attach: ' + installResult.reason);
+    await page.locator('#trozal3DStageDock').waitFor({ state: 'attached', timeout: 12000 });
     await page.waitForFunction(() => {
       const host = document.getElementById('trozal3DStageDock');
       if (!host?.dataset.featureMountStatus) return false;
