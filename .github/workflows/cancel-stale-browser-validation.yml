@@ -38,7 +38,6 @@ jobs:
           const branch = process.env.GITHUB_REF_NAME;
           const currentSha = process.env.GITHUB_SHA;
           const token = process.env.GH_TOKEN;
-          const targetWorkflowIds = new Set([418493015, 438530290, 440565793]);
           const activeStates = new Set(['queued', 'in_progress', 'pending']);
           const api = 'https://api.github.com/repos/' + repository;
           const headers = {
@@ -68,12 +67,11 @@ jobs:
               if (batch.length < 100) break;
             }
             const stale = allRuns.filter(run =>
-              targetWorkflowIds.has(run.workflow_id) &&
               activeStates.has(run.status) &&
               run.head_sha !== currentSha
             );
             console.log('Current commit retained: ' + currentSha);
-            console.log('Obsolete active Scheduler/Portrait runs found: ' + stale.length);
+            console.log('Obsolete active runs found: ' + stale.length);
             for (const run of stale) {
               const result = await request(api + '/actions/runs/' + run.id + '/cancel', { method: 'POST' });
               console.log((result.ok ? 'CANCEL_REQUESTED' : 'ALREADY_STOPPING') +
