@@ -6558,10 +6558,10 @@ function install(){
   item.appendChild(panel);
   list.appendChild(item);
  };
- const scan=()=>[left,right,host].forEach(side=>side.querySelectorAll('.panel').forEach(wrapPanel));
+ const scan=()=>[left,right,host].forEach(side=>side.querySelectorAll('.panel,.workspace-panel').forEach(wrapPanel));
  const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
   if(node.nodeType!==1)return;
-  if(node.matches?.('.panel'))wrapPanel(node);
+  if(node.matches?.('.panel,.workspace-panel'))wrapPanel(node);
   node.querySelectorAll?.('.panel').forEach(wrapPanel);
  })));
  observer.observe(left,{childList:true,subtree:true});observer.observe(right,{childList:true,subtree:true});observer.observe(host,{childList:true,subtree:true});
